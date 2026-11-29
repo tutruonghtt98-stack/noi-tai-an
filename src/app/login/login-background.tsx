@@ -1,0 +1,40 @@
+"use client";
+import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
+
+// Chỉ tải trên trình duyệt: hiệu ứng dùng WebGPU, không render được phía server.
+const AeroShards = dynamic(() => import("@/components/backgrounds/aero-shards"), { ssr: false });
+
+/** Nền động toàn trang đăng nhập. Máy không hỗ trợ WebGPU vẫn thấy nền tối + quầng sáng tĩnh. */
+export function LoginBackground() {
+  const [reduced, setReduced] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#0c0b0a]">
+      {/* Quầng sáng tĩnh — luôn có, làm nền dự phòng */}
+      <div className="absolute -right-40 -top-40 size-[36rem] rounded-full bg-[#c08a1f] opacity-20 blur-3xl" />
+      <div className="absolute -bottom-48 -left-24 size-[28rem] rounded-full bg-[#22996a] opacity-10 blur-3xl" />
+      {!failed && (
+        <AeroShards
+          shardColor="#B8945A"
+          accentColor="#E0A93A"
+          backgroundColor="transparent"
+          paused={reduced}
+          intro={!reduced}
+          onError={() => setFailed(true)}
+        />
+      )}
+      {/* Lớp tối nhẹ để chữ trắng luôn đủ tương phản */}
+      <div className="pointer-events-none absolute inset-0 bg-black/35" />
+    </div>
+  );
+}

@@ -4,10 +4,11 @@ import { redirect } from "next/navigation";
 import { Check } from "lucide-react";
 import { getOptionalUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
-import { devLoginEnabled, googleEnabled } from "@/auth";
-import { signInDev, signInGoogle } from "@/actions/auth";
+import { googleEnabled } from "@/auth";
+import { signInGoogle } from "@/actions/auth";
 import { Logo } from "@/components/logo";
 import { LocaleSwitch } from "./locale-switch";
+import { LoginBackground } from "./login-background";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -32,26 +33,17 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { banned } = await searchParams;
   const { t, locale } = await getI18n();
   const googleOk = googleEnabled();
-  const devOk = devLoginEnabled();
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
+    // Nền AeroShards phủ toàn trang; mọi chữ màu trắng cố định (không đổi theo theme) để nổi trên nền tối.
+    <div className="relative isolate grid min-h-dvh grid-cols-1 text-white [color-scheme:dark] lg:grid-cols-[1.1fr_1fr]">
+      <LoginBackground />
       {/* Bảng thương hiệu */}
-      <section className="relative hidden overflow-hidden bg-ink p-12 text-bg lg:flex lg:flex-col lg:justify-between">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-40 -top-40 size-[36rem] rounded-full opacity-25 blur-3xl"
-          style={{ background: "var(--accent)" }}
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-48 -left-24 size-[28rem] rounded-full opacity-15 blur-3xl"
-          style={{ background: "var(--jade)" }}
-        />
+      <section className="pointer-events-none relative hidden p-12 lg:flex lg:flex-col lg:justify-between">
         <div className="relative">
           <span className="inline-flex items-center gap-2.5">
             <svg viewBox="0 0 32 32" className="size-8" aria-hidden>
-              <rect x="1" y="1" width="30" height="30" rx="10" fill="var(--bg)" />
+              <rect x="1" y="1" width="30" height="30" rx="10" fill="#fff" />
               <circle cx="16" cy="16" r="8.5" fill="none" stroke="var(--accent)" strokeWidth="3" />
               <circle cx="16" cy="16" r="3" fill="var(--accent)" />
             </svg>
@@ -65,7 +57,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </h1>
           <ul className="mt-10 space-y-4">
             {t.auth.points.map((p) => (
-              <li key={p} className="flex items-start gap-3 text-bg/80">
+              <li key={p} className="flex items-start gap-3 text-white/85">
                 <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-accent text-ink">
                   <Check className="size-4" aria-hidden />
                 </span>
@@ -74,47 +66,43 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             ))}
           </ul>
         </div>
-        <p className="relative text-sm text-bg/50">© {new Date().getFullYear()} {t.brand.name}</p>
+        <p className="relative text-sm text-white/55">© {new Date().getFullYear()} {t.brand.name}</p>
       </section>
 
       {/* Form đăng nhập */}
-      <section className="flex flex-col px-6 py-8 sm:px-12">
-        <div className="flex items-center justify-between">
+      <section className="pointer-events-none flex flex-col px-6 py-8 sm:px-12">
+        <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-3">
           <span className="lg:invisible">
-            <Logo />
+            <Logo className="[--ink:#fff]" />
           </span>
           <LocaleSwitch locale={locale} />
         </div>
-        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
-          <h2 className="text-3xl font-semibold">{t.auth.title}</h2>
-          <p className="mt-3 text-ink-2">{t.auth.subtitle}</p>
+        <div className="pointer-events-auto mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
+          <div className="rounded-3xl border border-white/25 bg-white/[0.06] p-8 shadow-[0_20px_60px_-20px_rgb(0_0_0/0.7)] backdrop-blur-md">
+          <h2 className="text-3xl font-semibold text-white">{t.auth.title}</h2>
+          <p className="mt-3 text-white/80">{t.auth.subtitle}</p>
 
           {banned && (
-            <p role="alert" className="mt-6 rounded-2xl bg-rose-soft p-4 text-sm text-rose-ink">
+            <p role="alert" className="mt-6 rounded-2xl border border-rose-300/40 bg-rose-500/15 p-4 text-sm text-rose-100">
               {locale === "en" ? "This account has been suspended. Contact support for help." : "Tài khoản này đã bị tạm khoá. Vui lòng liên hệ hỗ trợ."}
             </p>
           )}
           <div className="mt-10 space-y-3">
             {googleOk && (
               <form action={signInGoogle}>
-                <button className="btn w-full border border-line bg-surface text-ink shadow-card hover:bg-surface-2">
+                <button className="btn w-full border border-white/70 bg-transparent text-white hover:bg-white/10">
                   <GoogleIcon /> {t.auth.google}
                 </button>
               </form>
             )}
-            {devOk && (
-              <form action={signInDev}>
-                <button className="btn btn-primary w-full">{t.auth.dev}</button>
-              </form>
-            )}
-            {!googleOk && !devOk && (
-              <p role="alert" className="rounded-2xl bg-rose-soft p-4 text-sm text-rose-ink">
+            {!googleOk && (
+              <p role="alert" className="rounded-2xl border border-rose-300/40 bg-rose-500/15 p-4 text-sm text-rose-100">
                 {t.auth.noProvider}
               </p>
             )}
           </div>
-          <p className="mt-8 text-xs leading-relaxed text-muted">{t.auth.terms}</p>
-          <nav className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted" aria-label="Legal">
+          <p className="mt-8 text-xs leading-relaxed text-white/65">{t.auth.terms}</p>
+          <nav className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-sm text-white/70" aria-label="Legal">
             {(
               [
                 ["/pricing", t.legal.pricing],
@@ -124,11 +112,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                 ["/contact", t.legal.contact],
               ] as const
             ).map(([href, label]) => (
-              <Link key={href} href={href} className="underline-offset-4 hover:text-ink hover:underline">
+              <Link key={href} href={href} className="underline-offset-4 hover:text-white hover:underline">
                 {label}
               </Link>
             ))}
           </nav>
+          </div>
         </div>
       </section>
     </div>

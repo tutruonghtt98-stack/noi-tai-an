@@ -40,7 +40,7 @@ export function computeIncomeExpenseTrend(
 ): { label: string; incomeVnd: number; expenseVnd: number }[] {
   let labels: string[];
   if (unit === "day") {
-    labels = Array.from({ length: 30 }, (_, i) => addDays(today, i - 29));
+    labels = Array.from({ length: 5 }, (_, i) => addDays(today, i - 4));
   } else if (unit === "week") {
     const thisWeek = startOfWeek(today, weekStartsOn);
     labels = Array.from({ length: 12 }, (_, i) => addDays(thisWeek, (i - 11) * 7));

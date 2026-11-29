@@ -33,19 +33,19 @@ test("nextRunDateFor MONTHLY adds 1 month", () => {
   assert.equal(nextRunDateFor("MONTHLY", "2026-01-31"), "2026-02-28");
 });
 
-test("computeIncomeExpenseTrend day unit returns 30 buckets ending today, bucketing by occurredAt date", () => {
+test("computeIncomeExpenseTrend day unit returns 5 buckets ending today, bucketing by occurredAt date", () => {
   const txs = [
     { type: "INCOME" as const, amountVnd: 100_000, occurredAt: "2026-11-28", savingsGoalId: null },
     { type: "EXPENSE" as const, amountVnd: 40_000, occurredAt: "2026-11-28", savingsGoalId: null },
-    { type: "EXPENSE" as const, amountVnd: 20_000, occurredAt: "2026-10-01", savingsGoalId: null }, // outside the 30-day window
+    { type: "EXPENSE" as const, amountVnd: 20_000, occurredAt: "2026-11-20", savingsGoalId: null }, // outside the 5-day window
   ];
   const trend = computeIncomeExpenseTrend(txs, "Asia/Ho_Chi_Minh", "day", 1, "2026-11-28");
-  assert.equal(trend.length, 30);
-  assert.equal(trend[29].label, "2026-11-28");
-  assert.equal(trend[29].incomeVnd, 100_000);
-  assert.equal(trend[29].expenseVnd, 40_000);
-  assert.equal(trend[0].label, "2026-10-30");
-  assert.equal(trend.some((b) => b.label === "2026-10-01"), false);
+  assert.equal(trend.length, 5);
+  assert.equal(trend[4].label, "2026-11-28");
+  assert.equal(trend[4].incomeVnd, 100_000);
+  assert.equal(trend[4].expenseVnd, 40_000);
+  assert.equal(trend[0].label, "2026-11-24");
+  assert.equal(trend.some((b) => b.label === "2026-11-20"), false);
 });
 
 test("computeIncomeExpenseTrend month unit returns 12 monthly buckets labelled YYYY-MM", () => {
