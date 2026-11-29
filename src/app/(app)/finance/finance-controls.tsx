@@ -436,6 +436,90 @@ function deltaPercentFor(values: number[]): number | null {
   return prev > 0 ? Math.round(((last - prev) / prev) * 100) : null;
 }
 
+/** Shared card chrome for a single trend line chart: icon+title heading, big current value,
+ * colored delta line, then the chart. Used for Tổng thu/Tổng chi and the savings-rate card
+ * so the three trend cards share one consistent layout. */
+function TrendLineCard({
+  id,
+  icon: Icon,
+  title,
+  value,
+  deltaText,
+  color,
+  data,
+  formatValue,
+}: {
+  id: string;
+  icon: LucideIcon;
+  title: string;
+  value: string;
+  deltaText: string | null;
+  color: string;
+  data: { label: string; value: number }[];
+  /** Forwarded to TrendLineChart for the Y axis/tooltip — omit to keep its default (percent). */
+  formatValue?: (value: number) => string;
+}) {
+  return (
+    <section className="card" aria-labelledby={id}>
+      <h2 id={id} className="card-title flex items-center gap-2 text-lg">
+        <Icon className="size-5 text-muted" aria-hidden /> {title}
+      </h2>
+      <p className="tabular mt-3 text-2xl font-semibold">{value}</p>
+      {deltaText && (
+        <p className="mt-0.5 text-xs tabular-nums" style={{ color }}>
+          {deltaText}
+        </p>
+      )}
+      <div className="mt-3">
+        <TrendLineChart data={data} color={color} formatValue={formatValue} />
+      </div>
+    </section>
+  );
+}
+
+/** Split layout — stats on the left, a compact bar chart on the right — used for
+ * Tổng thu/Tổng chi instead of TrendLineCard's stacked layout. */
+function TrendSplitCard({
+  id,
+  icon: Icon,
+  title,
+  value,
+  deltaText,
+  color,
+  barColor,
+  data,
+}: {
+  id: string;
+  icon: LucideIcon;
+  title: string;
+  value: string;
+  deltaText: string | null;
+  color: string;
+  /** The bar fill — the system's lighter base swatch (e.g. `var(--mist)`), while `color`
+   * stays the darker -ink shade for text/icon contrast. Defaults to `color` if omitted. */
+  barColor?: string;
+  data: { label: string; value: number }[];
+}) {
+  return (
+    <section className="card flex items-stretch gap-5" aria-labelledby={id}>
+      <div className="flex min-w-36 shrink-0 flex-col justify-center gap-1 border-r border-line pr-5">
+        <h2 id={id} className="flex items-center gap-1.5 text-sm font-medium text-muted">
+          <Icon className="size-4" aria-hidden /> {title}
+        </h2>
+        <p className="tabular text-2xl font-semibold">{value}</p>
+        {deltaText && (
+          <p className="whitespace-nowrap text-xs tabular-nums" style={{ color }}>
+            {deltaText}
+          </p>
+        )}
+      </div>
+      <div className="min-w-0 flex-1">
+        <TrendBarChart data={data} color={barColor ?? color} />
+      </div>
+    </section>
+  );
+}
+
 function TrendSection({
   transactions,
   timezone,
@@ -455,6 +539,10 @@ function TrendSection({
   const expenseData = buckets.map((b) => ({ label: formatBucketLabel(b.label, unit, locale), value: b.expenseVnd }));
   const incomeDelta = deltaPercentFor(buckets.map((b) => b.incomeVnd));
   const expenseDelta = deltaPercentFor(buckets.map((b) => b.expenseVnd));
+  const deltaTextFor = (delta: number | null) =>
+    delta === null ? null : delta >= 0 ? fmt(t.finance.trendDeltaUp, { pct: delta }) : fmt(t.finance.trendDeltaDown, { pct: delta });
+  const currentIncome = incomeData.length > 0 ? incomeData[incomeData.length - 1].value : 0;
+  const currentExpense = expenseData.length > 0 ? expenseData[expenseData.length - 1].value : 0;
 
   return (
     <div className="grid gap-[var(--gap)]">
@@ -472,8 +560,26 @@ function TrendSection({
         ))}
       </div>
       <div className="grid gap-[var(--gap)] sm:grid-cols-2">
-        <TrendBarChart data={incomeData} color="var(--jade-ink)" title={t.finance.trendIncome} deltaPercent={incomeDelta} />
-        <TrendBarChart data={expenseData} color="var(--danger)" title={t.finance.trendExpense} deltaPercent={expenseDelta} />
+        <TrendSplitCard
+          id="finance-trend-income"
+          icon={TrendingUp}
+          title={t.finance.trendIncome}
+          value={vnd(currentIncome)}
+          deltaText={deltaTextFor(incomeDelta)}
+          color="var(--jade-ink)"
+          barColor="var(--jade)"
+          data={incomeData}
+        />
+        <TrendSplitCard
+          id="finance-trend-expense"
+          icon={TrendingDown}
+          title={t.finance.trendExpense}
+          value={vnd(currentExpense)}
+          deltaText={deltaTextFor(expenseDelta)}
+          color="var(--mist-ink)"
+          barColor="var(--mist)"
+          data={expenseData}
+        />
       </div>
     </div>
   );
@@ -945,20 +1051,15 @@ function SavingsTrendCard({
         : fmt(t.finance.savingsTrendDeltaDown, { pct: delta });
 
   return (
-    <section className="card" aria-labelledby="finance-savings-trend">
-      <h2 id="finance-savings-trend" className="card-title flex items-center gap-2 text-lg">
-        <TrendingUp className="size-5 text-muted" aria-hidden /> {t.finance.savingsTrendTitle}
-      </h2>
-      <p className="tabular mt-3 text-2xl font-semibold">{currentRate}%</p>
-      {deltaText && (
-        <p className="mt-0.5 text-xs tabular-nums" style={{ color: "var(--accent)" }}>
-          {deltaText}
-        </p>
-      )}
-      <div className="mt-3">
-        <TrendLineChart data={data} color="var(--accent)" />
-      </div>
-    </section>
+    <TrendLineCard
+      id="finance-savings-trend"
+      icon={TrendingUp}
+      title={t.finance.savingsTrendTitle}
+      value={`${currentRate}%`}
+      deltaText={deltaText}
+      color="var(--accent)"
+      data={data}
+    />
   );
 }
 

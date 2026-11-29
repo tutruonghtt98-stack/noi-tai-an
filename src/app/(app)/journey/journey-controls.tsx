@@ -329,7 +329,7 @@ export function JourneyRestDayCard({
   if (closed) return null;
 
   return (
-    <section className="card grid gap-3" aria-labelledby="rest-day">
+    <section className="card grid grid-cols-1 gap-3" aria-labelledby="rest-day">
       <div className="flex items-center gap-2">
         <span className="icon-btn icon-btn-plain text-ink-2"><MoonStar className="size-5" aria-hidden /></span>
         <h2 id="rest-day" className="card-title text-base">Ngày nghỉ hoặc phục hồi</h2>
@@ -377,7 +377,7 @@ export function JourneyWakeUpCard({
     });
 
   return (
-    <div className="grid gap-2">
+    <div className="grid grid-cols-1 gap-2">
       {editingWakeTime ? (
         <div className="field">
           <span className="label">Giờ thức dậy cam kết</span>
@@ -403,7 +403,7 @@ export function JourneyWakeUpCard({
               Giờ thức dậy cố định: <span className="tabular font-semibold">{wakeTime}</span>
             </span>
             {!wakeConfirmedAt && (
-              <button type="button" className="icon-btn icon-btn-plain size-7" aria-label="Sửa giờ thức dậy" title="Sửa giờ thức dậy" onClick={() => { setWakeTimeInput(wakeTime); setEditingWakeTime(true); }}>
+              <button type="button" className="icon-btn icon-btn-plain -mr-[7px] size-7" aria-label="Sửa giờ thức dậy" title="Sửa giờ thức dậy" onClick={() => { setWakeTimeInput(wakeTime); setEditingWakeTime(true); }}>
                 <Pencil className="size-3.5" aria-hidden />
               </button>
             )}
@@ -415,7 +415,7 @@ export function JourneyWakeUpCard({
           ) : (
             <button
               type="button"
-              className="btn btn-soft w-full rounded-xl"
+              className="btn btn-soft w-full justify-start rounded-xl px-3 py-2"
               disabled={closed || pending}
               onClick={() => exec(() => confirmWakeUpToday(), { success: t.journey.wakeUpConfirmed, onSuccess: refresh })}
             >
