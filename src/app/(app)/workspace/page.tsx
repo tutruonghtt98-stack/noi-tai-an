@@ -5,12 +5,8 @@ import { getAccessibleBoards, DEFAULT_LISTS } from "@/lib/work-queries";
 import { getUserTeams, getUserWorkspaceMembers } from "@/lib/department-queries";
 import { todayISO } from "@/lib/dates";
 import { SplitHeading } from "@/components/ui/split-heading";
-import { ViewSwitcher } from "./view-switcher";
-import { WorkListView } from "./work-list-view";
-import { WorkCalendarView } from "./work-calendar-view";
-import { KanbanBoard } from "./kanban-board";
+import { WorkspaceFilters } from "./workspace-filters";
 import { NewTaskButton } from "./new-task-button";
-import { CompletedTasksButton } from "./completed-tasks-button";
 import { WorkspaceLiveSync } from "./live-sync";
 import { parseWorkView, poolListsByName } from "@/lib/work-view";
 import type { ChecklistItem } from "@/lib/work-types";
@@ -43,17 +39,12 @@ export default async function WorkspacePage({ searchParams }: { searchParams: Pr
   const canManageByBoardId = Object.fromEntries(boards.map((b) => [b.id, b.access === "owner"]));
   const ownedBoardsForNewTask = boardsForList.filter((b) => canManageByBoardId[b.id]);
 
-  // Thẻ Hoàn thành cũ hơn 2 ngày tự ẩn khỏi bảng Kanban/Danh sách/Lịch cho đỡ rối — vẫn xem lại được
-  // qua nút "Việc đã hoàn thành" cạnh "+ Thêm việc" (xem CompletedTasksButton, dùng getCompletedWorkCards).
-  const HIDE_DONE_AFTER_MS = 2 * 86_400_000;
-  const isRecentlyDone = (card: { completedAt: Date | null }) => !card.completedAt || Date.now() - card.completedAt.getTime() < HIDE_DONE_AFTER_MS;
-
   const pooled = poolListsByName(
     boards.map((b) =>
       b.lists.map((list) => ({
         name: list.name,
         color: list.color,
-        cards: list.cards.filter((card) => list.name !== "listDone" || isRecentlyDone(card)).map((card) => ({
+        cards: list.cards.map((card) => ({
           id: card.id,
           boardId: b.id,
           listId: card.listId,
@@ -82,44 +73,23 @@ export default async function WorkspacePage({ searchParams }: { searchParams: Pr
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <SplitHeading text={w.title} className="text-2xl font-semibold sm:text-[2rem]" />
         <div className="flex items-center gap-2">
-          <CompletedTasksButton />
           {ownedBoardsForNewTask.length > 0 && <NewTaskButton boards={ownedBoardsForNewTask} teams={teamOptions} members={members} />}
         </div>
       </div>
 
-      <ViewSwitcher w={w} current={view} />
-      {view === "kanban" ? (
-        <KanbanBoard
-          lists={lists}
-          boardListsByBoardId={boardListsByBoardId}
-          canManageByBoardId={canManageByBoardId}
-          teams={teamOptions}
-          members={members}
-          timezone={user.timezone}
-          openCardId={sp.card}
-        />
-      ) : view === "list" ? (
-        <WorkListView
-          lists={lists}
-          boardListsByBoardId={boardListsByBoardId}
-          canManageByBoardId={canManageByBoardId}
-          teams={teamOptions}
-          members={members}
-          timezone={user.timezone}
-          openCardId={sp.card}
-        />
-      ) : (
-        <WorkCalendarView
-          lists={lists}
-          boardListsByBoardId={boardListsByBoardId}
-          canManageByBoardId={canManageByBoardId}
-          teams={teamOptions}
-          members={members}
-          timezone={user.timezone}
-          today={today}
-          weekStartsOn={user.weekStartsOn}
-        />
-      )}
+      <WorkspaceFilters
+        lists={lists}
+        boardListsByBoardId={boardListsByBoardId}
+        canManageByBoardId={canManageByBoardId}
+        teams={teamOptions}
+        members={members}
+        timezone={user.timezone}
+        today={today}
+        weekStartsOn={user.weekStartsOn}
+        openCardId={sp.card}
+        view={view}
+        boardOptions={boardsForList.map((b) => ({ id: b.id, name: b.name }))}
+      />
     </>
   );
 }

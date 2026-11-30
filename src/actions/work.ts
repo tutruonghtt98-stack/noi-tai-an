@@ -636,26 +636,6 @@ export async function submitWorkCardForReview(cardId: string) {
   });
 }
 
-/** Danh sách việc đã hoàn thành (cột Hoàn thành ẩn khỏi Kanban sau 2 ngày để đỡ rối) — cho nút
- * "Việc đã hoàn thành" cạnh "+ Thêm việc" trong Workspace, xem lại toàn bộ lịch sử. */
-export async function getCompletedWorkCards() {
-  return run(async () => {
-    const user = await requireUser();
-    const userTeamIds = await getUserTeamIds(user.id);
-    const cards = await db.workCard.findMany({
-      where: {
-        list: { name: "listDone" },
-        completedAt: { not: null },
-        OR: [{ list: { board: { userId: user.id } } }, { assignees: { some: { userId: user.id } } }, ...(userTeamIds.length ? [{ teamId: { in: userTeamIds } }] : [])],
-      },
-      select: { id: true, title: true, completedAt: true, list: { select: { board: { select: { name: true } } } } },
-      orderBy: { completedAt: "desc" },
-      take: 100,
-    });
-    return cards.map((c) => ({ id: c.id, title: c.title, completedAt: c.completedAt!.toISOString(), boardName: c.list.board.name }));
-  });
-}
-
 export async function deleteWorkCard(id: string) {
   return run(async () => {
     const user = await requireUser();

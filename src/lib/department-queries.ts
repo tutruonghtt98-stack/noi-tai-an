@@ -149,11 +149,11 @@ export async function getUserWorkspaceMembers(userId: string) {
   const workspaces = await db.workspace.findMany({
     where: { archivedAt: null, OR: [{ ownerId: userId }, { members: { some: { userId } } }] },
     select: {
-      owner: { select: { id: true, name: true, email: true } },
-      members: { select: { user: { select: { id: true, name: true, email: true } } } },
+      owner: { select: { id: true, name: true, email: true, image: true } },
+      members: { select: { user: { select: { id: true, name: true, email: true, image: true } } } },
     },
   });
-  const map = new Map<string, { id: string; name: string | null; email: string | null }>();
+  const map = new Map<string, { id: string; name: string | null; email: string | null; image: string | null }>();
   for (const w of workspaces) {
     map.set(w.owner.id, w.owner);
     for (const m of w.members) map.set(m.user.id, m.user);

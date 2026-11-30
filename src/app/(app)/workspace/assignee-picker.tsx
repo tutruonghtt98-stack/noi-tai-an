@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 import { Avatar } from "@/components/ui/avatar";
 import { useI18n } from "@/lib/i18n/client";
 
-export type MemberOption = { id: string; name: string | null; email: string | null };
+export type MemberOption = { id: string; name: string | null; email: string | null; image?: string | null };
 
 /** Ô nhập email người phụ trách — nhấn phím cách khi ô trống (hoặc gõ để lọc) sẽ hiện danh sách
  * thành viên trong các workspace/phòng ban của bạn để chọn nhanh, khỏi phải gõ tay cả email. */

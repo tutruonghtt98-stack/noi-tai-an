@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { dayOfWeek, monthBounds } from "./dates";
-import { parseWorkView, flattenCards, sortRows, buildMonthCells, groupCardsByDate, poolListsByName, reorderIds } from "./work-view";
+import { parseWorkView, flattenCards, sortRows, buildMonthCells, groupCardsByDate, poolListsByName, reorderIds, timeRangeFor } from "./work-view";
 
 test("parseWorkView returns the value when valid", () => {
   assert.equal(parseWorkView("list"), "list");
@@ -124,4 +124,32 @@ test("reorderIds does not mutate its input array", () => {
   const original = ["a", "b", "c"];
   reorderIds(original, "c", "a");
   assert.deepEqual(original, ["a", "b", "c"]);
+});
+
+test("timeRangeFor returns null for 'all' (no filter)", () => {
+  assert.equal(timeRangeFor("all", "2026-11-30", 1), null);
+});
+
+test("timeRangeFor 'today' is a single-day range", () => {
+  assert.deepEqual(timeRangeFor("today", "2026-11-30", 1), { from: "2026-11-30", to: "2026-11-30" });
+});
+
+test("timeRangeFor 'thisWeek'/'lastWeek' respect weekStartsOn and are 7 days apart", () => {
+  // 2026-11-30 is a Monday; weekStartsOn=1 (Monday) means this week starts on it.
+  assert.deepEqual(timeRangeFor("thisWeek", "2026-11-30", 1), { from: "2026-11-30", to: "2026-12-06" });
+  assert.deepEqual(timeRangeFor("lastWeek", "2026-11-30", 1), { from: "2026-11-23", to: "2026-11-29" });
+});
+
+test("timeRangeFor 'thisMonth'/'lastMonth' span the full calendar month", () => {
+  assert.deepEqual(timeRangeFor("thisMonth", "2026-11-30", 1), { from: "2026-11-01", to: "2026-11-30" });
+  assert.deepEqual(timeRangeFor("lastMonth", "2026-11-30", 1), { from: "2026-10-01", to: "2026-10-31" });
+});
+
+test("timeRangeFor 'lastMonth' rolls back over a year boundary", () => {
+  assert.deepEqual(timeRangeFor("lastMonth", "2026-01-15", 1), { from: "2025-12-01", to: "2025-12-31" });
+});
+
+test("timeRangeFor 'thisQuarter' spans the current 3-month calendar quarter", () => {
+  assert.deepEqual(timeRangeFor("thisQuarter", "2026-11-30", 1), { from: "2026-10-01", to: "2026-12-31" });
+  assert.deepEqual(timeRangeFor("thisQuarter", "2026-02-10", 1), { from: "2026-01-01", to: "2026-03-31" });
 });

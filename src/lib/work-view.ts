@@ -1,4 +1,4 @@
-import { dayOfWeek, isoInZone, monthBounds, rangeISO, type ISODate } from "./dates";
+import { addDays, addMonths, dayOfWeek, isoInZone, monthBounds, quarterOf, rangeISO, startOfWeek, type ISODate } from "./dates";
 
 export type WorkView = "kanban" | "list" | "calendar";
 const WORK_VIEWS: WorkView[] = ["kanban", "list", "calendar"];
@@ -72,6 +72,36 @@ export function reorderIds(
   const targetIndex = without.indexOf(targetId);
   const insertIndex = position === "after" ? targetIndex + 1 : targetIndex;
   return [...without.slice(0, insertIndex), draggedId, ...without.slice(insertIndex)];
+}
+
+export type WorkTimeRange = "all" | "today" | "thisWeek" | "lastWeek" | "thisMonth" | "lastMonth" | "thisQuarter";
+
+/** Khoảng ngày [from, to] (cả hai đầu bao gồm) cho 1 mốc thời gian lọc — null nghĩa là "Tất cả"
+ * (không lọc). Quý tính theo lịch dương (Q1: tháng 1-3, Q2: 4-6...), không theo năm tài chính. */
+export function timeRangeFor(range: WorkTimeRange, today: ISODate, weekStartsOn: number): { from: ISODate; to: ISODate } | null {
+  if (range === "all") return null;
+  if (range === "today") return { from: today, to: today };
+  if (range === "thisWeek") {
+    const from = startOfWeek(today, weekStartsOn);
+    return { from, to: addDays(from, 6) };
+  }
+  if (range === "lastWeek") {
+    const from = addDays(startOfWeek(today, weekStartsOn), -7);
+    return { from, to: addDays(from, 6) };
+  }
+  const [year, month] = today.split("-").map(Number) as [number, number];
+  if (range === "thisMonth") return monthBounds(year, month);
+  if (range === "lastMonth") {
+    const prev = addMonths(`${today.slice(0, 8)}01`, -1);
+    const [py, pm] = prev.split("-").map(Number) as [number, number];
+    return monthBounds(py, pm);
+  }
+  // thisQuarter
+  const q = quarterOf(month);
+  const startMonth = (q - 1) * 3 + 1;
+  const { from } = monthBounds(year, startMonth);
+  const { to } = monthBounds(year, startMonth + 2);
+  return { from, to };
 }
 
 export function groupCardsByDate<TCard extends { dueDate: string | null }>(
