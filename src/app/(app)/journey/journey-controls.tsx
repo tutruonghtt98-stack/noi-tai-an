@@ -42,7 +42,7 @@ import {
   toggleJourneyWeeklyCommitment,
 } from "@/actions/journey";
 import { createFinanceTransaction, deleteFinanceTransaction } from "@/actions/finance";
-import { CategoryCombobox, EXPENSE_CATEGORIES, EXPENSE_CATEGORY_ICONS } from "@/app/(app)/finance/finance-controls";
+import { AmountInput, CategoryCombobox, EXPENSE_CATEGORIES, EXPENSE_CATEGORY_ICONS } from "@/app/(app)/finance/finance-controls";
 import { useAction } from "@/lib/use-action";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n/format";
@@ -235,17 +235,7 @@ export function JourneyControls({
               </ul>
             )}
             <div className="mt-2 grid gap-2 sm:grid-cols-[10rem_1fr_auto]">
-              <input
-                className="input"
-                type="number"
-                min={1}
-                step={1000}
-                inputMode="numeric"
-                value={expenseAmount}
-                onChange={(event) => setExpenseAmount(event.target.value)}
-                placeholder="Số tiền (₫)"
-                aria-label="Chi tiêu hôm nay (₫)"
-              />
+              <AmountInput value={expenseAmount} onChange={setExpenseAmount} placeholder="Số tiền (₫)" ariaLabel="Chi tiêu hôm nay (₫)" />
               <CategoryCombobox
                 value={expenseCategory}
                 onChange={setExpenseCategory}

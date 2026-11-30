@@ -148,7 +148,7 @@ function loadCustomCategories(storageKey: string): CustomCategory[] {
 }
 
 /** Ô nhập số tiền: hiện có dấu chấm ngăn cách hàng nghìn, nhưng state/submit vẫn chỉ là chuỗi số. */
-function AmountInput({
+export function AmountInput({
   value,
   onChange,
   placeholder,
