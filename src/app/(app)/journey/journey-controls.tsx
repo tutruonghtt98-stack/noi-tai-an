@@ -42,6 +42,7 @@ import {
   toggleJourneyWeeklyCommitment,
 } from "@/actions/journey";
 import { createFinanceTransaction, deleteFinanceTransaction } from "@/actions/finance";
+import { CategoryCombobox, EXPENSE_CATEGORIES, EXPENSE_CATEGORY_ICONS } from "@/app/(app)/finance/finance-controls";
 import { useAction } from "@/lib/use-action";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n/format";
@@ -88,7 +89,7 @@ export function JourneyControls({
   const { t } = useI18n();
   const { exec, pending } = useAction();
   const [expenseAmount, setExpenseAmount] = useState("");
-  const [expenseNote, setExpenseNote] = useState("");
+  const [expenseCategory, setExpenseCategory] = useState("");
   const savedAnswers = Array.isArray(levelReview?.answers) ? levelReview.answers.filter((answer): answer is string => typeof answer === "string") : [];
   const [reviewAnswers, setReviewAnswers] = useState<string[]>(savedAnswers);
   const [coreTab, setCoreTab] = useState<"day" | "week">("day");
@@ -245,26 +246,26 @@ export function JourneyControls({
                 placeholder="Số tiền (₫)"
                 aria-label="Chi tiêu hôm nay (₫)"
               />
-              <input
-                className="input"
-                value={expenseNote}
-                onChange={(event) => setExpenseNote(event.target.value)}
-                maxLength={200}
-                placeholder="Ghi chú (tuỳ chọn)"
-                aria-label="Ghi chú chi tiêu"
+              <CategoryCombobox
+                value={expenseCategory}
+                onChange={setExpenseCategory}
+                placeholder={t.finance.categoryLabel}
+                categories={EXPENSE_CATEGORIES}
+                defaultIcons={EXPENSE_CATEGORY_ICONS}
+                storageKey="finance.customCategories.expense"
               />
               <button
                 type="button"
                 className="btn btn-soft"
-                disabled={pending || expenseAmount.trim() === ""}
+                disabled={pending || expenseAmount.trim() === "" || expenseCategory.trim() === ""}
                 onClick={() =>
                   exec(
-                    () => createFinanceTransaction({ type: "EXPENSE", amountVnd: Number(expenseAmount), note: expenseNote || undefined, category: "Khác", occurredAt: today }),
+                    () => createFinanceTransaction({ type: "EXPENSE", amountVnd: Number(expenseAmount), category: expenseCategory, occurredAt: today }),
                     {
                       success: t.finance.expenseLoggedToday,
                       onSuccess: () => {
                         setExpenseAmount("");
-                        setExpenseNote("");
+                        setExpenseCategory("");
                         refresh();
                       },
                     },

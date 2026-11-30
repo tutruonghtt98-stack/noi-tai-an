@@ -70,9 +70,9 @@ import { buildMonthCells } from "@/lib/work-view";
 
 type FinanceSavingsGoals = Awaited<ReturnType<typeof getFinanceSavingsGoals>>;
 
-const EXPENSE_CATEGORIES = ["Ăn uống", "Nhà ở", "Di chuyển", "Mua sắm", "Sức khỏe", "Giải trí", "Giáo dục", "Gia đình", "Cá nhân"];
+export const EXPENSE_CATEGORIES = ["Ăn uống", "Nhà ở", "Di chuyển", "Mua sắm", "Sức khỏe", "Giải trí", "Giáo dục", "Gia đình", "Cá nhân"];
 
-const EXPENSE_CATEGORY_ICONS: Record<string, LucideIcon> = {
+export const EXPENSE_CATEGORY_ICONS: Record<string, LucideIcon> = {
   "Ăn uống": Utensils,
   "Nhà ở": Home,
   "Di chuyển": Car,
@@ -182,7 +182,7 @@ function budgetColorFor(level: BudgetWarningLevel) {
  * Mục "Thêm danh mục mới" cho nhập tên + chọn icon; lựa chọn tự thêm được nhớ lại
  * (localStorage, theo từng loại thu/chi) để lần sau cũng hiện trong gợi ý.
  */
-function CategoryCombobox({
+export function CategoryCombobox({
   value,
   onChange,
   placeholder,
