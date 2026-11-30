@@ -27,7 +27,6 @@ export async function SiteFooter() {
           <p className="font-medium text-ink-2">
             © {year} {business.brand}
           </p>
-          <p>{business.legalName}</p>
           <p className="flex flex-wrap items-center gap-x-2">
             <span>
               {business.email} · {business.phone} (Zalo)
