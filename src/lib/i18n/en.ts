@@ -292,6 +292,9 @@ const en: Dict = {
     showTable: "Show table",
     showChart: "Show chart",
     date: "Date",
+    financeSectionTitle: "Finance",
+    journeySectionTitle: "180-Day Journey",
+    journeyNoActive: "No active journey to analyze yet.",
   },
   community: {
     title: "Community",

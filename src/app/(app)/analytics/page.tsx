@@ -3,11 +3,16 @@ import { requireUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
 import { fmt } from "@/lib/i18n/format";
 import { getWorkCompletionReport, type CompletionBucket } from "@/lib/work-queries";
+import { getFinanceTransactionsWindow } from "@/lib/finance-queries";
+import { db } from "@/lib/db";
 import { PageHeader } from "@/components/page-header";
 import { CountUp } from "@/components/ui/count-up";
 import { SegmentLinks } from "@/components/ui/segment-links";
 import { ColumnChart, BarList } from "@/components/charts";
 import { StaggerReveal } from "@/components/ui/stagger-reveal";
+import { TrendSection, SavingsTrendCard } from "../finance/finance-controls";
+import { JourneyDisciplineTrend } from "../journey/journey-discipline-trend";
+import { isoInZone } from "@/lib/dates";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -28,7 +33,24 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const sp = await searchParams;
   const period: Period = PERIODS.includes(Number(sp.period) as Period) ? (Number(sp.period) as Period) : 30;
 
-  const report = await getWorkCompletionReport(user.id, { days: period });
+  const todayIso = isoInZone(new Date(), user.timezone);
+
+  const [report, transactionsWindow, activeJourney] = await Promise.all([
+    getWorkCompletionReport(user.id, { days: period }),
+    getFinanceTransactionsWindow(user.id, user.timezone),
+    db.userJourney.findFirst({
+      where: { userId: user.id, status: { in: ["ACTIVE", "COMPLETED"] } },
+      orderBy: { joinedAt: "desc" },
+    }),
+  ]);
+
+  const disciplineHistory = activeJourney
+    ? await db.disciplineTransaction.findMany({
+        where: { journeyId: activeJourney.id },
+        select: { occurredAt: true, points: true },
+        orderBy: { occurredAt: "asc" },
+      })
+    : [];
 
   const href = (p: Period) => (p === 30 ? "/analytics" : `/analytics?period=${p}`);
   const periodLabel: Record<Period, string> = { 7: w.period7, 30: w.period30, 90: w.period90, 365: w.period365 };
@@ -139,6 +161,26 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
             </div>
           )}
         </section>
+
+        <h2 className="card-title mt-[var(--gap)]">{w.financeSectionTitle}</h2>
+        <div className="mt-3 grid gap-[var(--gap)]">
+          <TrendSection transactions={transactionsWindow} timezone={user.timezone} weekStartsOn={user.weekStartsOn} today={todayIso} />
+          <SavingsTrendCard transactions={transactionsWindow} timezone={user.timezone} today={todayIso} />
+        </div>
+
+        <h2 className="card-title mt-[var(--gap)]">{w.journeySectionTitle}</h2>
+        {activeJourney ? (
+          <div className="mt-3">
+            <JourneyDisciplineTrend
+              transactions={disciplineHistory.map((d) => ({ occurredAt: d.occurredAt.toISOString(), points: d.points }))}
+              timezone={activeJourney.timezone}
+              weekStartsOn={user.weekStartsOn}
+              today={isoInZone(new Date(), activeJourney.timezone)}
+            />
+          </div>
+        ) : (
+          <p className="card mt-3 py-10 text-center text-sm text-muted">{w.journeyNoActive}</p>
+        )}
       </StaggerReveal>
     </>
   );

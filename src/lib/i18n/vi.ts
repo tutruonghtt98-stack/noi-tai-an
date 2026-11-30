@@ -290,6 +290,9 @@ const vi = {
     showTable: "Xem dạng bảng",
     showChart: "Xem biểu đồ",
     date: "Ngày",
+    financeSectionTitle: "Tài chính",
+    journeySectionTitle: "Hành trình 180 ngày",
+    journeyNoActive: "Chưa có hành trình nào đang diễn ra để phân tích.",
   },
   community: {
     title: "Cộng đồng",

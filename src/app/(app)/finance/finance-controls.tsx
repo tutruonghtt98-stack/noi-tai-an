@@ -520,7 +520,7 @@ function TrendSplitCard({
   );
 }
 
-function TrendSection({
+export function TrendSection({
   transactions,
   timezone,
   weekStartsOn,
@@ -1028,7 +1028,7 @@ function SavingsSection({
   );
 }
 
-function SavingsTrendCard({
+export function SavingsTrendCard({
   transactions,
   timezone,
   today,
