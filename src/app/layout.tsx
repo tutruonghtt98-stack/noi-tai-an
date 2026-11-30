@@ -16,7 +16,7 @@ const font = Be_Vietnam_Pro({
 export const metadata: Metadata = {
   title: { default: "Nội Tại Ẩn — Kỷ luật từ bên trong", template: "%s · Nội Tại Ẩn" },
   description:
-    "Nền tảng kỷ luật cá nhân: mục tiêu năm–quý–tháng, theo dõi thói quen, Top 3 ưu tiên mỗi ngày và phiên tập trung sâu.",
+    "Nền tảng kỷ luật cá nhân: mục tiêu năm–quý–tháng, theo dõi thói quen, Top 5 ưu tiên mỗi ngày và phiên tập trung sâu.",
   applicationName: "Nội Tại Ẩn",
   icons: { icon: "/icon.svg" },
 };

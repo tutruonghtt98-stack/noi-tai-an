@@ -1,35 +1,75 @@
-/** Biểu đồ đường mini trong thẻ số liệu (kiểu Corbel) — thuần SVG, không cần client JS. */
+"use client";
+import { useState } from "react";
+import { useId } from "react";
+
+const SVG_WIDTH = 100;
+const BAR_GAP_RATIO = 0.45;
+
+/** Biểu đồ cột mini trong thẻ số liệu — cột gradient nhạt dần về đáy, giống TrendBarChart
+ * (finance), thay cho biểu đồ đường trước đây để đồng bộ ngôn ngữ hình ảnh toàn app. */
 export function Sparkline({
   data,
-  width = 100,
-  height = 32,
   color = "currentColor",
-  fillOpacity = 0.12,
+  height = 32,
 }: {
   data: number[];
-  width?: number;
-  height?: number;
   color?: string;
-  fillOpacity?: number;
+  /** Chiều cao SVG (px) — wrapper co giãn theo cùng giá trị này. */
+  height?: number;
 }) {
+  const [hovered, setHovered] = useState<number | null>(null);
+  const gradientId = useId();
   const values = data.filter((v) => Number.isFinite(v));
   if (values.length < 2) return null;
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const span = max - min || 1;
-  const stepX = width / (data.length - 1);
-  const points = data.map((v, i) => {
-    const x = i * stepX;
-    const y = height - ((v - min) / span) * (height - 4) - 2;
-    return [x, y] as const;
-  });
-  const line = points.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-  const area = `${line} L${width},${height} L0,${height} Z`;
+
+  const n = data.length;
+  const maxValue = Math.max(1, ...data);
+  const slotWidth = SVG_WIDTH / n;
+  const barWidth = slotWidth * (1 - BAR_GAP_RATIO);
+  const barOffset = (slotWidth - barWidth) / 2;
+  const barRadius = Math.min(1.6, barWidth * 0.3);
+  const barHeight = (v: number) => (maxValue > 0 ? (Math.max(0, v) / maxValue) * (height - 4) : 0);
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="h-8 w-full overflow-visible" preserveAspectRatio="none" aria-hidden>
-      <path d={area} fill={color} opacity={fillOpacity} stroke="none" />
-      <path d={line} fill="none" stroke={color} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <div className="relative" onMouseLeave={() => setHovered(null)}>
+      <svg viewBox={`0 0 ${SVG_WIDTH} ${height}`} className="w-full overflow-visible" style={{ height }} preserveAspectRatio="none" aria-hidden>
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={color} stopOpacity={1} />
+            <stop offset="100%" stopColor={color} stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        {data.map((v, i) => {
+          const h = barHeight(v);
+          const x = i * slotWidth + barOffset;
+          const y = height - h;
+          const isCurrent = i === n - 1;
+          return (
+            <rect
+              key={i}
+              x={x}
+              y={y}
+              width={barWidth}
+              height={h}
+              rx={barRadius}
+              ry={barRadius}
+              fill={`url(#${gradientId})`}
+              opacity={hovered === i ? 1 : isCurrent ? 0.9 : 0.5}
+              onMouseEnter={() => setHovered(i)}
+              style={{ cursor: "default" }}
+            />
+          );
+        })}
+      </svg>
+
+      {hovered !== null && (
+        <div
+          className="pointer-events-none absolute -translate-x-1/2 -translate-y-full rounded-md border border-line bg-surface px-1.5 py-0.5 text-[0.6875rem] tabular-nums text-ink"
+          style={{ left: `${((hovered + 0.5) / n) * 100}%`, top: 0 }}
+        >
+          {data[hovered]}
+        </div>
+      )}
+    </div>
   );
 }

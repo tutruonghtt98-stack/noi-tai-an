@@ -71,12 +71,12 @@ export async function createTask(input: z.input<typeof createSchema>) {
         sortOrder: (last?.sortOrder ?? 0) + 1,
       },
     });
-    // Đặt vào Top 3 nếu còn chỗ (tối đa 3/ngày)
+    // Đặt vào Top 5 nếu còn chỗ (tối đa 5/ngày)
     let priorityFull = false;
     if (d.priority && d.date) {
       const taken = await db.task.findMany({ where: { userId: user.id, date: toDbDate(d.date), priority: { not: null } }, select: { priority: true } });
       const used = new Set(taken.map((x) => x.priority));
-      const rank = [1, 2, 3].find((r) => !used.has(r));
+      const rank = [1, 2, 3, 4, 5].find((r) => !used.has(r));
       if (rank) await db.task.update({ where: { id: task.id }, data: { priority: rank } });
       else priorityFull = true;
     }
@@ -143,7 +143,7 @@ export async function moveTask(id: string, date: ISODate | null) {
   });
 }
 
-/** Bật/tắt Top 3 ưu tiên. Tối đa 3 việc mỗi ngày. */
+/** Bật/tắt Top 5 ưu tiên. Tối đa 5 việc mỗi ngày. */
 export async function setPriority(id: string, on: boolean) {
   return run(async () => {
     const user = await requireUser();
@@ -159,7 +159,7 @@ export async function setPriority(id: string, on: boolean) {
       select: { priority: true },
     });
     const used = new Set(taken.map((t) => t.priority));
-    const rank = [1, 2, 3].find((r) => !used.has(r));
+    const rank = [1, 2, 3, 4, 5].find((r) => !used.has(r));
     if (!rank) throw new UserError("PRIORITY_FULL");
     await db.task.update({ where: { id }, data: { priority: rank, date } });
     touch(task.goalId);

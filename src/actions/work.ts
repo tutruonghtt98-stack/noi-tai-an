@@ -12,6 +12,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import type { ChecklistItem } from "@/lib/work-types";
 import { recordWorkCardScoreEvent, syncOverdueDiscipline } from "@/lib/journey-score-ledger";
 import { syncJourneyAchievements } from "@/lib/journey-achievements";
+import { isBoardOwner, canApproveCard } from "@/lib/work-permissions";
 
 const customerSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -295,9 +296,9 @@ async function resolveAssigneeId(email: string | null) {
 /** Cột "Hoàn thành" (listDone) quyết định mốc completedAt cho báo cáo trước/đúng/trễ hạn. */
 const isDoneList = (name: string) => name === "listDone";
 
-/** Chỉ chủ bảng mới được tạo/xoá thẻ và cấp quyền (gắn người phụ trách hoặc team phụ trách) cho thẻ. */
-function isBoardOwner(board: { userId: string }, userId: string) {
-  return board.userId === userId;
+/** Thẻ có nested `list.board` (shape hay dùng trong file này) — gói lại cho gọn khi gọi canApproveCard dùng chung. */
+function canApproveCardNested(card: { reviewerEmail: string | null; list: { board: { userId: string } } }, userId: string, userEmail: string | null | undefined) {
+  return canApproveCard(card, card.list.board, userId, userEmail);
 }
 
 /** Chủ bảng toàn quyền; người/team được cấp quyền trực tiếp trên thẻ (một trong card.assignees — bảng nối WorkCardAssignee — hoặc card.teamId)
@@ -544,18 +545,19 @@ export async function moveWorkCard(id: string, toListId: string) {
         assignees: { select: { userId: true } },
         teamId: true,
         completedAt: true,
+        reviewerEmail: true,
         list: { select: { name: true, boardId: true, board: { select: { userId: true } } } },
       },
     });
     if (!card) throw new UserError("VALIDATION");
     const userTeamIds = await getUserTeamIds(user.id);
     if (!canActOnCard(card, user.id, userTeamIds)) throw new UserError("VALIDATION");
-    const isOwner = isBoardOwner(card.list.board, user.id);
-    // Thẻ đã duyệt chỉ chủ bảng mới được di chuyển tiếp; và chỉ chủ bảng mới được duyệt (chuyển vào Hoàn thành).
-    if (isDoneList(card.list.name) && !isOwner) throw new UserError("VALIDATION");
+    const canApprove = canApproveCardNested(card, user.id, user.email);
+    // Thẻ đã duyệt chỉ chủ bảng/người duyệt mới được di chuyển tiếp; và chỉ 2 vai trò đó mới được duyệt (chuyển vào Hoàn thành).
+    if (isDoneList(card.list.name) && !canApprove) throw new UserError("VALIDATION");
     const toList = await db.workList.findUnique({ where: { id: toListId }, select: { name: true, boardId: true } });
     if (!toList || toList.boardId !== card.list.boardId) throw new UserError("VALIDATION");
-    if (isDoneList(toList.name) && !isOwner) throw new UserError("VALIDATION");
+    if (isDoneList(toList.name) && !canApprove) throw new UserError("VALIDATION");
     const count = await db.workCard.count({ where: { listId: toListId } });
     const occurredAt = new Date();
     const completedAt = isDoneList(toList.name) ? (card.completedAt ?? occurredAt) : null;
@@ -601,6 +603,59 @@ export async function moveWorkCard(id: string, toListId: string) {
   });
 }
 
+/** Đánh dấu hoàn thành nhanh 1 thẻ (nút tròn trước tên việc ở Hành trình/Tổng quan) — tự tìm
+ * đúng cột "Hoàn thành" của bảng chứa thẻ, không cần nơi gọi biết trước listId. */
+export async function completeWorkCardQuick(cardId: string) {
+  return run(async () => {
+    const user = await requireUser();
+    const card = await db.workCard.findUnique({
+      where: { id: cardId },
+      select: { reviewerEmail: true, list: { select: { boardId: true, board: { select: { userId: true } } } } },
+    });
+    if (!card) throw new UserError("NOT_FOUND");
+    // moveWorkCard chỉ cho chủ bảng/người duyệt duyệt vào Hoàn thành — báo rõ lý do thay vì để rơi về
+    // "VALIDATION" chung chung (nút tròn này không hiện form để người dùng tự hiểu vì sao bị chặn).
+    if (!canApproveCardNested(card, user.id, user.email)) throw new UserError("CANNOT_APPROVE_CARD");
+    const doneList = await db.workList.findFirst({ where: { boardId: card.list.boardId, name: "listDone" } });
+    if (!doneList) throw new UserError("VALIDATION");
+    const res = await moveWorkCard(cardId, doneList.id);
+    if (!res.ok) throw new UserError(res.error);
+  });
+}
+
+/** Chuyển nhanh 1 thẻ sang cột "Xem lại" (nút tròn ở Top 3/Dashboard, cho người phụ trách không
+ * phải chủ bảng/người duyệt) — gửi lên để chủ bảng hoặc người duyệt xét duyệt tiếp. */
+export async function submitWorkCardForReview(cardId: string) {
+  return run(async () => {
+    const card = await db.workCard.findUnique({ where: { id: cardId }, select: { list: { select: { boardId: true } } } });
+    if (!card) throw new UserError("NOT_FOUND");
+    const reviewList = await db.workList.findFirst({ where: { boardId: card.list.boardId, name: "listReview" } });
+    if (!reviewList) throw new UserError("VALIDATION");
+    const res = await moveWorkCard(cardId, reviewList.id);
+    if (!res.ok) throw new UserError(res.error);
+  });
+}
+
+/** Danh sách việc đã hoàn thành (cột Hoàn thành ẩn khỏi Kanban sau 2 ngày để đỡ rối) — cho nút
+ * "Việc đã hoàn thành" cạnh "+ Thêm việc" trong Workspace, xem lại toàn bộ lịch sử. */
+export async function getCompletedWorkCards() {
+  return run(async () => {
+    const user = await requireUser();
+    const userTeamIds = await getUserTeamIds(user.id);
+    const cards = await db.workCard.findMany({
+      where: {
+        list: { name: "listDone" },
+        completedAt: { not: null },
+        OR: [{ list: { board: { userId: user.id } } }, { assignees: { some: { userId: user.id } } }, ...(userTeamIds.length ? [{ teamId: { in: userTeamIds } }] : [])],
+      },
+      select: { id: true, title: true, completedAt: true, list: { select: { board: { select: { name: true } } } } },
+      orderBy: { completedAt: "desc" },
+      take: 100,
+    });
+    return cards.map((c) => ({ id: c.id, title: c.title, completedAt: c.completedAt!.toISOString(), boardName: c.list.board.name }));
+  });
+}
+
 export async function deleteWorkCard(id: string) {
   return run(async () => {
     const user = await requireUser();
@@ -639,6 +694,7 @@ export async function getWorkCardModalData(cardId: string) {
       throw new UserError("VALIDATION");
     }
     const canDelete = isBoardOwner(row.list.board, user.id);
+    const canApprove = canApproveCard({ reviewerEmail: row.reviewerEmail }, row.list.board, user.id, user.email);
     const { t } = await getI18n();
     const w = t.work.workspace;
     const lists = row.list.board.lists.map((l) => ({ id: l.id, name: w[l.name as keyof typeof w] ?? l.name, rawName: l.name }));
@@ -657,6 +713,7 @@ export async function getWorkCardModalData(cardId: string) {
         assignees: row.assignees.map((a) => ({ email: a.email, userId: a.userId, name: a.user?.name ?? null })),
         teamId: row.teamId,
         reviewerEmail: row.reviewerEmail,
+        canApprove,
         dueDate: row.dueDate ? row.dueDate.toISOString() : null,
         startDate: row.startDate ? row.startDate.toISOString() : null,
         priority: row.priority,

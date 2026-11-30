@@ -36,6 +36,9 @@ export type SerializedCard = {
   assignees: CardAssignee[];
   teamId: string | null;
   reviewerEmail: string | null;
+  /** Chủ bảng VÀ người duyệt đều được duyệt thẻ vào/ra Hoàn thành — tính sẵn server-side vì phụ
+   * thuộc identity người xem (không thể suy ra thuần từ dữ liệu thẻ ở client). */
+  canApprove: boolean;
   dueDate: string | null;
   startDate: string | null;
   priority: WorkCardPriority;
@@ -68,6 +71,10 @@ export function CardModal({
   canDelete?: boolean;
   timezone: string;
 }) {
+  // Chủ bảng VÀ người duyệt (card.reviewerEmail) đều được duyệt thẻ vào/ra Hoàn thành — đã tính sẵn
+  // server-side trên chính object thẻ (phụ thuộc identity người xem). Không có thẻ (chưa mở) → coi
+  // như canDelete để không chặn nhầm UI lúc chưa có dữ liệu.
+  const canApproveNow = card?.canApprove ?? canDelete;
   const { t } = useI18n();
   const w = t.work.workspace;
   const { exec, pending } = useAction();
@@ -213,9 +220,9 @@ export function CardModal({
     exec(() => moveWorkCard(card.id, doneListId), { success: w.cardApproved, onSuccess: onClose });
   };
 
-  const showApprove = canDelete && !!reviewListId && !!doneListId && column === reviewListId;
+  const showApprove = canApproveNow && !!reviewListId && !!doneListId && column === reviewListId;
   // Thẻ đã được duyệt (nằm ở cột Hoàn thành) — chỉ chủ bảng mới được sửa, người khác chỉ xem.
-  const locked = !canDelete && !!doneListId && column === doneListId;
+  const locked = !canApproveNow && !!doneListId && column === doneListId;
 
   if (!mounted) return null;
 

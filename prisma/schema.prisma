@@ -292,7 +292,7 @@ model Task {
   title       String
   notes       String?
   date        DateTime?  @db.Date // null = backlog / hành động chưa lên lịch
-  priority    Int? // 1..3 = Top 3 ưu tiên của ngày
+  priority    Int? // 1..5 = Top 5 ưu tiên của ngày
   startTime   String? // "HH:mm" để hiện trên timeline
   estimateMin Int?
   status      TaskStatus @default(TODO)

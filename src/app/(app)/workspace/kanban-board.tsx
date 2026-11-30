@@ -181,9 +181,9 @@ export function KanbanBoard({
     const el = document.elementFromPoint(e.clientX, e.clientY);
     const listEl = (el as HTMLElement | null)?.closest<HTMLElement>("[data-list-id]");
     const hoveredId = listEl?.dataset.listId ?? null;
-    // Người/team được cấp quyền không được kéo thẻ thẳng vào Hoàn thành — phải qua Xem lại rồi chủ bảng duyệt.
+    // Người/team được cấp quyền không được kéo thẻ thẳng vào Hoàn thành — phải qua Xem lại rồi chủ bảng/người duyệt duyệt.
     const hoveredIsDone = hoveredId === "listDone";
-    setOverListId(hoveredIsDone && !(canManageByBoardId[p.card.boardId] ?? false) ? null : hoveredId);
+    setOverListId(hoveredIsDone && !p.card.canApprove ? null : hoveredId);
   };
 
   const onCardPointerUp = (e: React.PointerEvent<HTMLDivElement>, card: SerializedCard, listId: string) => {
@@ -247,9 +247,8 @@ export function KanbanBoard({
               ) : (
                 list.cards.map((card) => {
                   const isDraggingThis = drag?.card.id === card.id;
-                  const canManageThis = canManageByBoardId[card.boardId] ?? false;
-                  const showApprove = canManageThis && list.name === "listReview" && !!boardListsByBoardId[card.boardId]?.find((l) => l.name === "listDone");
-                  const locked = list.name === "listDone" && !canManageThis;
+                  const showApprove = card.canApprove && list.name === "listReview" && !!boardListsByBoardId[card.boardId]?.find((l) => l.name === "listDone");
+                  const locked = list.name === "listDone" && !card.canApprove;
                   return (
                     <div
                       key={card.id}

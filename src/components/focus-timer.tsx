@@ -84,6 +84,18 @@ export function FocusTimer({
     if (stored) setS(stored);
   }, []);
 
+  // Nếu đang ở trạng thái nghỉ (chưa bắt đầu phiên) và người dùng đổi thời lượng mặc định
+  // (nút bút chì trên Dashboard), phản ánh ngay số phút mới — nhưng chỉ khi thời lượng đang
+  // hiển thị vẫn đúng bằng giá trị mặc định CŨ (chưa bị người dùng tự chọn preset khác ở
+  // trang Thực thi, vốn dùng chung key localStorage này).
+  const prevFocusMinutes = useRef(focusMinutes);
+  useEffect(() => {
+    const prev = prevFocusMinutes.current;
+    prevFocusMinutes.current = focusMinutes;
+    if (prev === focusMinutes) return;
+    update((p) => (p.mode === "focus" && !p.running && !p.startedAt && p.plannedMin === prev ? { ...p, plannedMin: focusMinutes, remainingMs: focusMinutes * 60_000 } : p));
+  }, [focusMinutes, update]);
+
   // Đồng bộ giữa các tab / giữa widget Dashboard và trang Thực thi
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {

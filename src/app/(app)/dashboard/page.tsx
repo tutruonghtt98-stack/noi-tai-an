@@ -9,6 +9,7 @@ import { getDashboard } from "@/lib/queries";
 import { getAccessibleBoards } from "@/lib/work-queries";
 import { scoreBand } from "@/lib/stats";
 import { FocusTimer } from "@/components/focus-timer";
+import { FocusDurationEdit } from "@/components/focus-duration-edit";
 import { HabitQuickList } from "@/components/habits";
 import { DisciplineCalendar, StatCard } from "@/components/dashboard";
 import { Planner } from "@/components/planner";
@@ -25,6 +26,8 @@ import { colorVar } from "@/lib/colors";
 import { cn } from "@/lib/cn";
 import { JourneyOffer } from "@/components/journey-offer";
 import { getJourneyDashboard } from "@/lib/journey-queries";
+import { isCardReviewer } from "@/lib/work-permissions";
+import { OverdueTop3List } from "./overdue-top3-list";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -81,6 +84,26 @@ export default async function DashboardPage() {
     .filter((c) => c.dueDate)
     .map((c) => ({ id: `card:${c.id}`, cardId: c.id, name: c.title, dueDate: c.dueDate! }))
     .filter((c) => inWeek(c.dueDate));
+
+  // Việc quá hạn (đã bị "quét" sang cột listOverdue) — hiển thị thay cho Top 3 khi chưa chọn ưu tiên,
+  // CHỈ những thẻ mình phụ trách hoặc được gán làm người duyệt (không phải mọi thẻ quá hạn mình xem được).
+  // Vai trò quyết định nút tròn làm gì: chủ bảng/người duyệt → duyệt thẳng vào Hoàn thành; người phụ
+  // trách thường → gửi sang Xem lại để chờ người duyệt (không được tự duyệt).
+  const overdueCards = boards
+    .flatMap((b) =>
+      b.lists
+        .filter((l) => l.name === "listOverdue")
+        .flatMap((l) =>
+          l.cards.map((c) => ({
+            ...c,
+            isAssignee: c.assignees.some((a) => a.userId === user.id),
+            canApprove: b.access === "owner" || isCardReviewer(c, user.email),
+          })),
+        ),
+    )
+    .filter((c) => c.isAssignee || c.canApprove)
+    .sort((a, b) => (a.dueDate && b.dueDate ? a.dueDate.getTime() - b.dueDate.getTime() : 0))
+    .slice(0, 5);
 
   const hour = hourInZone(user.timezone);
   const greet = hour < 11 ? t.greet.morning : hour < 18 ? t.greet.afternoon : t.greet.evening;
@@ -234,7 +257,12 @@ export default async function DashboardPage() {
 
       {/* Phiên tập trung */}
       <section className="card flex flex-col xl:col-span-4" aria-label={t.focus.title}>
-        <CardHead title={t.focus.title} />
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <h2 className="card-title text-[1.375rem]">
+            <SplitChars text={t.focus.title} />
+          </h2>
+          <FocusDurationEdit focusMinutes={user.focusMinutes} />
+        </div>
         <div className="flex flex-1 items-center justify-center">
           <FocusTimer
             compact
@@ -249,9 +277,7 @@ export default async function DashboardPage() {
       {/* Top 3 */}
       <section className="card xl:col-span-4" aria-labelledby="top3">
         <CardHead title={t.dashboard.top3} />
-        {d.priorities.length === 0 ? (
-          <Empty icon={Star} text={t.dashboard.top3Empty} />
-        ) : (
+        {d.priorities.length > 0 ? (
           <ol className="space-y-2">
             {d.priorities.map((p, i) => (
               <li key={p.id} className="flex min-h-14 items-center gap-3 rounded-2xl bg-surface-2 px-3">
@@ -262,6 +288,10 @@ export default async function DashboardPage() {
               </li>
             ))}
           </ol>
+        ) : overdueCards.length > 0 ? (
+          <OverdueTop3List cards={overdueCards} />
+        ) : (
+          <Empty icon={Star} text={t.dashboard.top3Empty} />
         )}
       </section>
 
@@ -282,6 +312,7 @@ export default async function DashboardPage() {
           value={<CountUp value={Math.round(d.avgProgress * 100)} suffix="%" />}
           note={t.dashboard.acrossGoals}
           spark={scoreTrend}
+          sparkColor="var(--jade)"
         />
         <StatCard
           href="/habits"
@@ -290,6 +321,7 @@ export default async function DashboardPage() {
           note={t.dashboard.streakDays}
           tone={d.bestStreak >= 7 ? "up" : "warn"}
           spark={scoreTrend}
+          sparkColor="var(--mist)"
         />
         <StatCard
           href="/dashboard"
@@ -303,6 +335,7 @@ export default async function DashboardPage() {
           note={fmt(t.dashboard.ofGoal, { n: user.dailyFocusGoal })}
           tone={d.day.focusMinutes >= user.dailyFocusGoal ? "up" : "warn"}
           spark={scoreTrend}
+          sparkColor="var(--ochre)"
         />
       </section>
 

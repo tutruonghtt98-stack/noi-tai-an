@@ -54,6 +54,19 @@ const profileSchema = z.object({
   dailyFocusGoal: z.coerce.number().int().min(0).max(960),
 });
 
+const focusMinutesSchema = z.coerce.number().int().min(5).max(180);
+
+/** Đổi riêng thời lượng phiên tập trung — dùng cho nút bút chì cạnh "Phiên tập trung" trên
+ * Dashboard, để không bắt người dùng điền lại cả form hồ sơ chỉ để đổi một con số. */
+export async function updateFocusMinutes(minutes: number) {
+  return run(async () => {
+    const user = await requireUser();
+    const focusMinutes = focusMinutesSchema.parse(minutes);
+    await db.user.update({ where: { id: user.id }, data: { focusMinutes } });
+    revalidatePath("/", "layout");
+  });
+}
+
 export async function updateProfile(input: z.input<typeof profileSchema>) {
   return run(async () => {
     const user = await requireUser();

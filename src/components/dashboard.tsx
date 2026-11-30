@@ -14,6 +14,7 @@ export function StatCard({
   href,
   featured = false,
   spark,
+  sparkColor,
 }: {
   label: string;
   value: React.ReactNode;
@@ -24,6 +25,8 @@ export function StatCard({
   featured?: boolean;
   /** Biểu đồ mini theo chuỗi giá trị gần đây (vd. 14 ngày gần nhất). */
   spark?: number[];
+  /** Màu cột của biểu đồ mini (vd. "var(--jade)") — mặc định theo accent hiện tại của người dùng. */
+  sparkColor?: string;
 }) {
   return (
     <Link
@@ -39,10 +42,10 @@ export function StatCard({
           <ArrowUpRight className="size-4" aria-hidden />
         </StatIcon>
       </div>
-      <span className="tabular mt-auto pt-6 text-[2.5rem] font-semibold leading-none tracking-tight">{value}</span>
+      <span className="tabular mt-4 text-[2.5rem] font-semibold leading-none tracking-tight">{value}</span>
       <span
         className={cn(
-          "mt-3 text-sm",
+          "mt-2 text-sm",
           featured
             ? "opacity-70"
             : cn(
@@ -56,8 +59,11 @@ export function StatCard({
         {note}
       </span>
       {spark && spark.length > 1 && (
-        <div className={cn("mt-2", featured ? "text-bg/70" : "text-accent-ink")}>
-          <Sparkline data={spark} />
+        <div
+          className={cn("mt-auto pt-2", !sparkColor && (featured ? "text-bg/70" : "text-accent-ink"))}
+          style={sparkColor ? { color: sparkColor } : undefined}
+        >
+          <Sparkline data={spark} height={44} />
         </div>
       )}
     </Link>
