@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MessageCircle } from "lucide-react";
 import { dictionaries } from "@/lib/i18n";
 import { business } from "@/lib/business";
 
@@ -26,10 +27,20 @@ export async function SiteFooter() {
           <p className="font-medium text-ink-2">
             © {year} {business.brand}
           </p>
-          <p>{business.legalName} · MST: {business.taxId}</p>
-          <p>{business.address}</p>
-          <p>
-            {business.email} · {business.phone}
+          <p>{business.legalName}</p>
+          <p className="flex flex-wrap items-center gap-x-2">
+            <span>
+              {business.email} · {business.phone} (Zalo)
+            </span>
+            <a
+              href={business.zaloUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-[#0068FF] underline-offset-4 hover:underline"
+              aria-label="Nhắn Zalo"
+            >
+              <MessageCircle className="size-3.5" aria-hidden /> Zalo
+            </a>
           </p>
         </div>
         <nav className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Legal">

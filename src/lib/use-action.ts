@@ -27,6 +27,10 @@ export function useAction() {
       if (code === "REFLECTION_REQUIRED") return t.journey.reflectionRequired;
       if (code === "JOURNEY_DAY_ALREADY_CLOSED") return t.journey.journeyDayAlreadyClosed;
       if (code === "JOURNEY_NOT_ACTIVE") return t.journey.journeyNotActive;
+      if (code === "OFFER_ALREADY_HANDLED") return t.journey.offerAlreadyHandled;
+      if (code === "JOURNEY_NOT_AVAILABLE") return t.journey.journeyNotAvailable;
+      if (code === "LEVEL_REVIEW_NOT_READY") return t.journey.levelReviewNotReady;
+      if (code === "LEVEL_REQUIREMENTS_INCOMPLETE") return t.journey.levelRequirementsIncomplete;
       if (code === "REST_AFTER_PROGRESS") return t.journey.restAfterProgress;
       if (code === "WAKE_UP_TOO_LATE") return t.journey.wakeUpTooLate;
       if (code === "WAKE_TIME_EDIT_TOO_LATE") return t.journey.wakeTimeEditTooLate;

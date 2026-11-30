@@ -9,7 +9,7 @@ export default function TermsPage() {
   return (
     <LegalPage title="Điều khoản sử dụng">
       <p>
-        Chào mừng bạn đến với <strong>{business.brand}</strong> ({business.domain}), dịch vụ do <strong>{business.legalName}</strong> (MST {business.taxId}) cung cấp. Khi tạo tài khoản hoặc sử dụng dịch vụ, bạn đồng ý với các điều khoản dưới đây.
+        Chào mừng bạn đến với <strong>{business.brand}</strong> ({business.domain}), dịch vụ do <strong>{business.legalName}</strong> cung cấp. Khi tạo tài khoản hoặc sử dụng dịch vụ, bạn đồng ý với các điều khoản dưới đây.
       </p>
       <section>
         <h2>1. Dịch vụ</h2>
@@ -60,7 +60,7 @@ export default function TermsPage() {
       <section>
         <h2>8. Liên hệ</h2>
         <p>
-          {business.legalName} · {business.address} · {business.email} · {business.phone}
+          {business.legalName} · {business.email} · {business.phone}
         </p>
       </section>
     </LegalPage>

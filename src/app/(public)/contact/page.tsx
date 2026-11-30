@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import { Mail, Phone, MapPin, Building2 } from "lucide-react";
+import { Mail, Phone, Building2, MessageCircle } from "lucide-react";
 import { business } from "@/lib/business";
 
 export const metadata: Metadata = { title: "Liên hệ" };
 
 export default function ContactPage() {
   const rows = [
-    { icon: Building2, label: "Đơn vị vận hành", value: `${business.legalName} · MST ${business.taxId}` },
-    { icon: MapPin, label: "Địa chỉ", value: business.address },
+    { icon: Building2, label: "Đơn vị vận hành", value: business.legalName },
     { icon: Mail, label: "Email hỗ trợ", value: business.email, href: `mailto:${business.email}` },
     { icon: Phone, label: "Điện thoại", value: business.phone },
+    { icon: MessageCircle, label: "Zalo", value: business.phone, href: business.zaloUrl },
   ];
   return (
     <section className="card mx-auto max-w-2xl">

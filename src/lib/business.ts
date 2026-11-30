@@ -5,11 +5,11 @@
  */
 export const business = {
   brand: "Nội Tại Ẩn",
-  legalName: process.env.BUSINESS_LEGAL_NAME || "[Tên hộ kinh doanh / công ty]",
-  taxId: process.env.BUSINESS_TAX_ID || "[Mã số thuế]",
-  address: process.env.BUSINESS_ADDRESS || "[Địa chỉ đăng ký kinh doanh]",
-  email: process.env.SUPPORT_EMAIL || "hotro@ten-mien.vn",
-  phone: process.env.SUPPORT_PHONE || "[Số điện thoại hỗ trợ]",
+  legalName: process.env.BUSINESS_LEGAL_NAME || "Nội Tại Ẩn",
+  email: process.env.SUPPORT_EMAIL || "noitaian26@gmail.com",
+  phone: process.env.SUPPORT_PHONE || "0964009053",
+  // Liên kết chat Zalo trực tiếp từ số điện thoại hỗ trợ ở trên.
+  zaloUrl: `https://zalo.me/${(process.env.SUPPORT_PHONE || "0964009053").replace(/\D/g, "")}`,
   domain: (process.env.AUTH_URL || "https://ten-mien.vn").replace(/^https?:\/\//, "").replace(/\/$/, ""),
   updated: "19/10/2026",
 };
