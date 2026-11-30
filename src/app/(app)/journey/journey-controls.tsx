@@ -76,7 +76,7 @@ export function JourneyControls({
   workspaceTasks: WorkspaceTask[];
   personalMissions: PersonalMission[];
   dailyChallenge: { title: string; description: string; completionCriteria: string; xpReward: number; completed: boolean } | null;
-  expense: { totalVnd: number; entries: { id: string; amountVnd: number; note: string | null }[] };
+  expense: { totalVnd: number; entries: { id: string; amountVnd: number; note: string | null; category: string | null }[] };
   dayStatus: string;
   isLevelEnd: boolean;
   levelQuestions: string[];
@@ -218,7 +218,8 @@ export function JourneyControls({
                   <li key={entry.id} className="flex items-center justify-between gap-2 py-2 text-sm first:pt-0">
                     <span className="min-w-0 flex-1 truncate">
                       <span className="tabular font-medium">{vnd(entry.amountVnd)}</span>
-                      {entry.note && <span className="ml-2 text-muted">{entry.note}</span>}
+                      {entry.category && <span className="ml-2 text-muted">{entry.category}</span>}
+                      {entry.note && <span className="ml-2 text-muted">· {entry.note}</span>}
                     </span>
                     <button
                       type="button"

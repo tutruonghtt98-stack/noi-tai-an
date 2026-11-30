@@ -238,13 +238,13 @@ export async function getFinanceDashboard(userId: string, timezone: string): Pro
 export async function getTodayVariableExpenses(
   userId: string,
   timezone: string,
-): Promise<{ totalVnd: number; entries: { id: string; amountVnd: number; note: string | null }[] }> {
+): Promise<{ totalVnd: number; entries: { id: string; amountVnd: number; note: string | null; category: string | null }[] }> {
   const today = isoInZone(new Date(), timezone);
 
   const entries = await db.financeTransaction.findMany({
     where: { userId, type: "EXPENSE", recurringRuleId: null, occurredAt: toDbDate(today) },
     orderBy: { createdAt: "desc" },
-    select: { id: true, amountVnd: true, note: true },
+    select: { id: true, amountVnd: true, note: true, category: true },
   });
 
   const totalVnd = entries.reduce((sum, e) => sum + e.amountVnd, 0);
