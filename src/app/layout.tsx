@@ -5,6 +5,7 @@ import { dictionaries } from "@/lib/i18n";
 import { I18nProvider } from "@/lib/i18n/client";
 import { ToastProvider } from "@/components/ui/toast";
 import { SpotlightCursor } from "@/components/spotlight-cursor";
+import { AnalyticsScripts } from "@/components/analytics-scripts";
 
 const font = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="vi" data-theme="system" data-accent="ochre" data-density="comfortable" className={font.variable}>
       <body className="min-h-dvh">
+        <AnalyticsScripts />
         <I18nProvider value={{ t: dictionaries.vi, locale: "vi" }}>
           <ToastProvider>{children}</ToastProvider>
         </I18nProvider>
