@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/session";
 import { run, UserError } from "@/lib/action";
 import { markOrderPaid } from "@/lib/payments/orders";
 import { updateProPrices } from "@/lib/pricing";
+import { updateSupportUrl } from "@/lib/app-settings";
 
 /** Cấp/đổi gói thủ công (tặng, xử lý khiếu nại, đối soát). months = 0 → về FREE. */
 export async function adminSetPlan(userId: string, plan: "FREE" | "PRO" | "TEAM", months: number) {
@@ -61,6 +62,18 @@ export async function adminUpdatePricing(monthly: number, yearly: number) {
     await updateProPrices(d.monthly, d.yearly);
     revalidatePath("/pricing");
     revalidatePath("/admin/pricing");
+  });
+}
+
+/** Đổi link "Hỗ trợ" ở sidebar (vd: trang Facebook hỗ trợ khách hàng). */
+export async function adminUpdateSupportUrl(url: string) {
+  return run(async () => {
+    await requireAdmin();
+    const schema = z.string().trim().url().max(500);
+    const d = schema.parse(url);
+    await updateSupportUrl(d);
+    revalidatePath("/", "layout");
+    revalidatePath("/admin/settings");
   });
 }
 

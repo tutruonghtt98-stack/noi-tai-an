@@ -14,6 +14,7 @@ import { SidebarProvider } from "@/components/ui/sidebar";
 import { NotificationBellSlot, NotificationBellFallback } from "@/components/notification-bell-slot";
 import { HeaderGroupmates } from "@/components/header-groupmates";
 import { getHeaderGroupmates } from "@/lib/queries";
+import { getSupportUrl } from "@/lib/app-settings";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -21,7 +22,7 @@ import { getHeaderGroupmates } from "@/lib/queries";
 export const instant = false;
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const [user, cookieStore] = await Promise.all([requireUser(), cookies()]);
+  const [user, cookieStore, supportUrl] = await Promise.all([requireUser(), cookies(), getSupportUrl()]);
   const name = user.name ?? user.email ?? "Bạn";
   const plan = effectivePlan(user);
   const sidebarOpen = cookieStore.get("sidebar_state")?.value !== "false";
@@ -38,6 +39,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           image={user.image}
           plan={plan}
           isAdmin={user.role === "ADMIN"}
+          supportUrl={supportUrl}
           notificationSlot={
             <Suspense fallback={<NotificationBellFallback />}>
               <NotificationBellSlot userId={user.id} placement="above" />

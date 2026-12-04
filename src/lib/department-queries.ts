@@ -144,19 +144,25 @@ export async function getUserTeamIds(userId: string) {
   return rows.map((r) => r.teamId);
 }
 
-/** Mọi người trong các workspace mà user sở hữu/tham gia — gợi ý nhanh khi gán "người phụ trách" cho bảng/thẻ. */
+/** Mọi người trong các workspace mà user sở hữu/tham gia — gợi ý nhanh khi gán "người phụ trách"
+ * hoặc "người duyệt" cho bảng/thẻ. Luôn gồm cả chính user này (kể cả khi chưa có Workspace/Department
+ * nào), để tự gán/tự duyệt thẻ của mình được. */
 export async function getUserWorkspaceMembers(userId: string) {
-  const workspaces = await db.workspace.findMany({
-    where: { archivedAt: null, OR: [{ ownerId: userId }, { members: { some: { userId } } }] },
-    select: {
-      owner: { select: { id: true, name: true, email: true, image: true } },
-      members: { select: { user: { select: { id: true, name: true, email: true, image: true } } } },
-    },
-  });
+  const [self, workspaces] = await Promise.all([
+    db.user.findUnique({ where: { id: userId }, select: { id: true, name: true, email: true, image: true } }),
+    db.workspace.findMany({
+      where: { archivedAt: null, OR: [{ ownerId: userId }, { members: { some: { userId } } }] },
+      select: {
+        owner: { select: { id: true, name: true, email: true, image: true } },
+        members: { select: { user: { select: { id: true, name: true, email: true, image: true } } } },
+      },
+    }),
+  ]);
   const map = new Map<string, { id: string; name: string | null; email: string | null; image: string | null }>();
+  if (self) map.set(self.id, self);
   for (const w of workspaces) {
     map.set(w.owner.id, w.owner);
     for (const m of w.members) map.set(m.user.id, m.user);
   }
-  return [...map.values()].filter((u) => u.id !== userId && u.email);
+  return [...map.values()].filter((u) => u.email);
 }

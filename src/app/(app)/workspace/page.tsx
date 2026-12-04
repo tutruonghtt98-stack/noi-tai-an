@@ -57,6 +57,7 @@ export default async function WorkspacePage({ searchParams }: { searchParams: Pr
           canApprove: canApproveCard(card, { userId: b.userId }, user.id, user.email),
           dueDate: card.dueDate ? card.dueDate.toISOString() : null,
           startDate: card.startDate ? card.startDate.toISOString() : null,
+          completedAt: card.completedAt ? card.completedAt.toISOString() : null,
           priority: card.priority,
           sortOrder: card.sortOrder,
           checklist: Array.isArray(card.checklist) ? (card.checklist as unknown as ChecklistItem[]) : [],

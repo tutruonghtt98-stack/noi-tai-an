@@ -193,18 +193,16 @@ export async function getWorkCompletionReport(userId: string, opts: { days?: num
   ]);
 
   const buckets: Record<CompletionBucket, number> = { early: 0, onTime: 0, late: 0, noDeadline: 0 };
-  const byBoard = new Map<string, { name: string; scheduled: number; onTime: number }>();
+  // Bảng không còn là khái niệm hiển thị cho người dùng — tỉ lệ đúng hạn chia theo TỪNG VIỆC
+  // (tên thẻ) thay vì theo bảng.
+  const byTask: { id: string; name: string; scheduled: number; onTime: number; completedAt: Date }[] = [];
   const rows = cards.map((c) => {
     const bucket = completionBucket(c.dueDate, c.completedAt!);
     buckets[bucket]++;
-    const boardId = c.list.board.id;
-    const entry = byBoard.get(boardId) ?? { name: c.list.board.name, scheduled: 0, onTime: 0 };
     if (bucket !== "noDeadline") {
-      entry.scheduled++;
-      if (bucket !== "late") entry.onTime++;
+      byTask.push({ id: c.id, name: c.title, scheduled: 1, onTime: bucket === "late" ? 0 : 1, completedAt: c.completedAt! });
     }
-    byBoard.set(boardId, entry);
-    return { id: c.id, title: c.title, board: c.list.board.name, dueDate: c.dueDate, completedAt: c.completedAt!, bucket };
+    return { id: c.id, title: c.title, dueDate: c.dueDate, completedAt: c.completedAt!, bucket };
   });
 
   const scheduled = buckets.early + buckets.onTime + buckets.late;
@@ -222,12 +220,12 @@ export async function getWorkCompletionReport(userId: string, opts: { days?: num
     value,
   }));
 
-  const byBoardRate = [...byBoard.values()]
-    .filter((b) => b.scheduled > 0)
-    .map((b) => ({ id: b.name, label: b.name, value: b.onTime / b.scheduled, note: `${b.onTime}/${b.scheduled}` }))
-    .sort((a, b) => b.value - a.value);
+  const byTaskRate = byTask
+    .sort((a, b) => b.onTime - a.onTime || b.completedAt.getTime() - a.completedAt.getTime())
+    .slice(0, 10)
+    .map((task) => ({ id: task.id, label: task.name, value: task.onTime / task.scheduled, note: `${task.onTime}/${task.scheduled}` }));
 
-  return { total: cards.length, buckets, onTimeRate, openCount, rows: rows.slice(0, 30), dailyCompletions, byBoardRate };
+  return { total: cards.length, buckets, onTimeRate, openCount, rows: rows.slice(0, 30), dailyCompletions, byTaskRate };
 }
 
 // ---------- Bình luận thẻ ----------

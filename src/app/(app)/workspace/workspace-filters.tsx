@@ -59,9 +59,9 @@ export function WorkspaceFilters({
 
   const filteredLists = useMemo(() => {
     // "Hôm nay" không phải khoảng ngày thuần: mọi việc CHƯA xong (còn ở cột Quá hạn/Cần làm/Đang
-    // làm/Xem lại) đều phải hiện — kể cả chưa có hạn chót — vì đó vẫn là việc "của hôm nay". Chỉ lọc
-    // theo hạn chót đúng hôm nay với thẻ đã ở cột Hoàn thành (xong từ trước thì không còn là việc "của
-    // hôm nay" nữa, trừ khi xong đúng hôm nay).
+    // làm/Xem lại) đều phải hiện — kể cả chưa có hạn chót — vì đó vẫn là việc "của hôm nay". Thẻ đã ở
+    // cột Hoàn thành chỉ hiện nếu hạn chót đúng hôm nay HOẶC chính thẻ đó được đánh dấu xong hôm nay
+    // (completedAt) — để việc vừa hoàn thành trong ngày luôn thấy ngay, dù hạn chót là ngày khác.
     const range = timeRange === "today" ? null : timeRangeFor(timeRange, today, weekStartsOn);
     return lists.map((list) => {
       if (status && list.name !== status) return { ...list, cards: [] };
@@ -69,9 +69,9 @@ export function WorkspaceFilters({
         if (assigneeEmail && !card.assignees.some((a) => a.email === assigneeEmail)) return false;
         if (timeRange === "today") {
           if (list.name === "listDone") {
-            if (!card.dueDate) return false;
-            const due = isoInZone(new Date(card.dueDate), timezone);
-            if (due !== today) return false;
+            const dueToday = card.dueDate && isoInZone(new Date(card.dueDate), timezone) === today;
+            const completedToday = card.completedAt && isoInZone(new Date(card.completedAt), timezone) === today;
+            if (!dueToday && !completedToday) return false;
           }
         } else if (range) {
           if (!card.dueDate) return false;

@@ -48,10 +48,14 @@ import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n/format";
 import { vnd } from "@/lib/billing";
 import { WorkCardTrigger } from "../workspace/work-card-trigger";
+import { cn } from "@/lib/cn";
+import { PRIORITY_ICON, PRIORITY_TEXT_CLASS, STATUS_ICON, type WorkCardPriority } from "../workspace/kanban-board";
 
 type WorkspaceTask = {
   id: string;
   title: string;
+  description: string | null;
+  priority: WorkCardPriority;
   dueDate: Date | null;
   completedAt: Date | null;
   listName: string;
@@ -126,12 +130,20 @@ export function JourneyControls({
             {workspaceTasks.length === 0 ? (
               <Empty icon={ListChecks} text={t.journey.emptyWorkspaceToday} />
             ) : (
-              <ul className="divide-y divide-line">
+              <ul className="space-y-2">
                 {workspaceTasks.map((task) => {
                   const pendingReview = task.listName === "listReview";
                   const done = pendingReview || task.completedAt != null;
+                  const ColumnIcon = STATUS_ICON[task.listName] ?? ListChecks;
+                  const PriorityIcon = PRIORITY_ICON[task.priority];
+                  const priorityLabel: Record<WorkCardPriority, string> = {
+                    LOW: t.work.workspace.priorityLow,
+                    NORMAL: t.work.workspace.priorityNormal,
+                    URGENT: t.work.workspace.priorityUrgent,
+                  };
+                  const columnLabel = t.work.workspace[task.listName as keyof typeof t.work.workspace] ?? task.listName;
                   return (
-                    <li key={task.id} className="flex items-start gap-4 rounded-xl py-4 first:pt-0 last:pb-0 hover:bg-surface-2/60">
+                    <li key={task.id} className="flex items-start gap-3 rounded-2xl bg-surface-2 px-3 py-3 hover:bg-surface-3">
                       <button
                         type="button"
                         className={`icon-btn mt-0.5 shrink-0 ${done ? "bg-ink text-bg" : ""}`}
@@ -147,11 +159,18 @@ export function JourneyControls({
                             <span className="min-w-0 break-words">{task.title}</span>
                             {pendingReview && <span className="badge shrink-0 bg-ochre/15 text-ochre-ink">{t.journey.workspaceTaskPendingReview}</span>}
                           </h3>
-                          <span className="tabular text-xs text-muted">
+                          <span className="tabular shrink-0 text-xs text-muted">
                             {task.dueDate ? new Date(task.dueDate).toLocaleDateString("vi-VN") : t.journey.workspaceTaskNoDueDate}
                           </span>
                         </div>
-                        <p className="mt-1 text-xs text-muted">{task.boardName} · {t.work.workspace[task.listName as keyof typeof t.work.workspace] ?? task.listName}</p>
+                        <div className="mt-1 flex items-center justify-between gap-3">
+                          <p className="min-w-0 flex-1 truncate text-xs text-muted">{task.description}</p>
+                          <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted">
+                            <ColumnIcon className="size-3.5" aria-hidden />
+                            {columnLabel}
+                            <PriorityIcon className={cn("size-3.5 fill-current", PRIORITY_TEXT_CLASS[task.priority])} aria-label={priorityLabel[task.priority]} />
+                          </span>
+                        </div>
                       </WorkCardTrigger>
                     </li>
                   );

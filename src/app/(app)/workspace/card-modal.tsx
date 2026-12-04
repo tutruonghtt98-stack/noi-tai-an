@@ -41,6 +41,7 @@ export type SerializedCard = {
   canApprove: boolean;
   dueDate: string | null;
   startDate: string | null;
+  completedAt: string | null;
   priority: WorkCardPriority;
   sortOrder: number;
   checklist: ChecklistItem[];

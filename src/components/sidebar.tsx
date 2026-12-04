@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode } from "react";
-import { ChevronsLeft, ChevronsRight, Sparkles, Settings } from "lucide-react";
+import { ChevronsLeft, ChevronsRight, Sparkles, Settings, LifeBuoy } from "lucide-react";
 import { Effects } from "@animate-ui/react/primitives/effects/effect";
 import { cn } from "@/lib/cn";
 import { useI18n } from "@/lib/i18n/client";
@@ -30,12 +30,14 @@ export function Sidebar({
   image,
   plan,
   isAdmin,
+  supportUrl,
   notificationSlot,
 }: {
   name: string;
   image: string | null;
   plan: string;
   isAdmin: boolean;
+  supportUrl: string;
   notificationSlot: ReactNode;
 }) {
   const path = usePathname();
@@ -47,8 +49,11 @@ export function Sidebar({
     <SidebarRoot>
       <SidebarHeader className={cn("flex-row items-center gap-2", collapsed && "flex-col")}>
         <Link href="/dashboard" aria-label="Nội Tại Ẩn" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl">
-          <LogoMark className="size-8 shrink-0" />
-          {!collapsed && <span className="truncate text-lg font-semibold tracking-tight">Nội Tại Ẩn</span>}
+          {collapsed ? (
+            <LogoMark className="size-8 shrink-0" />
+          ) : (
+            <img src="/logo-wordmark.svg" alt="Nội Tại Ẩn" className="h-7 w-auto shrink-0" />
+          )}
         </Link>
         <button
           type="button"
@@ -88,6 +93,14 @@ export function Sidebar({
 
       <SidebarFooter>
         <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild tooltip={t.nav.support}>
+              <a href={supportUrl} target="_blank" rel="noopener noreferrer">
+                <LifeBuoy aria-hidden />
+                <span>{t.nav.support}</span>
+              </a>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton asChild active={isActive(path, "/settings")} tooltip={t.nav.settings}>
               <Link href="/settings" aria-current={isActive(path, "/settings") ? "page" : undefined}>

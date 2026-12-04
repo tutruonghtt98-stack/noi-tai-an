@@ -530,6 +530,7 @@ model AppSetting {
   id              Int      @id @default(1)
   proPriceMonthly Int      @default(35000) // VND
   proPriceYearly  Int      @default(350000) // VND
+  supportUrl      String? // Link "Hỗ trợ" ở sidebar — admin chỉnh ở /admin/settings
   updatedAt       DateTime @updatedAt
 }
 

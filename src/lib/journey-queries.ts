@@ -5,6 +5,7 @@ import { getHabitsWithStats } from "@/lib/queries";
 import { getJourneyCalendarTransition, getJourneyLevelGate, getJourneyWeekNumber } from "@/lib/journey-calendar";
 import { calculateJourneyDailyScore } from "@/lib/journey-scoring";
 import { syncJourneyAchievements } from "@/lib/journey-achievements";
+import { getUserTeamIds } from "@/lib/department-queries";
 import type { CurrentUser } from "@/lib/session";
 
 export async function getJourneyDashboard(user: CurrentUser) {
@@ -125,6 +126,18 @@ export async function getJourneyDashboard(user: CurrentUser) {
   if (!level) return { journey, today, level: null, dayRecord: null, dailyChallenge: null, weeklyChallenge: null, monthlyChallenge: null, levelReview: null, achievements: [], habits: [], workspaceTasks: [], dailyScore: 0, weekNumber: 0, completedWeeklyOptionIds: [] };
 
   const weekNumber = getJourneyWeekNumber(level.number, level.startDay, dayNumber);
+  // Thẻ Workspace "của mình" không chỉ là thẻ được gán trực tiếp (assignees) — còn gồm thẻ trên
+  // bảng mình sở hữu (dù chưa tự gán) và thẻ được cấp quyền qua team, giống hệt điều kiện hiển thị
+  // ở trang Workspace. Thiếu điều kiện này thì việc tự tạo cho chính mình sẽ không bao giờ hiện
+  // trong "Công việc cần làm" của Hành trình.
+  const teamIds = await getUserTeamIds(user.id);
+  const workspaceCardAccess = {
+    OR: [
+      { assignees: { some: { userId: user.id } } },
+      { list: { board: { userId: user.id } } },
+      ...(teamIds.length ? [{ teamId: { in: teamIds } }] : []),
+    ],
+  };
   const [dayRecord, weeklyChallenge, monthlyChallenge, levelReview, habits, workspaceCards, workspaceDue, commitmentChecks] = await Promise.all([
     db.journeyDayRecord.upsert({
       where: { journeyId_date: { journeyId: journey.id, date: todayDate } },
@@ -149,16 +162,24 @@ export async function getJourneyDashboard(user: CurrentUser) {
     getHabitsWithStats(user, today),
     db.workCard.findMany({
       where: {
-        assignees: { some: { userId: user.id } },
+        ...workspaceCardAccess,
         dueDate: { gte: todayDate, lt: tomorrowDate },
         list: { name: { not: "listDone" } },
       },
-      select: { id: true, title: true, dueDate: true, completedAt: true, list: { select: { name: true, board: { select: { id: true, name: true } } } } },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        priority: true,
+        dueDate: true,
+        completedAt: true,
+        list: { select: { name: true, board: { select: { id: true, name: true } } } },
+      },
       orderBy: { dueDate: "asc" },
     }),
     db.workCard.findMany({
       where: {
-        assignees: { some: { userId: user.id } },
+        ...workspaceCardAccess,
         dueDate: { gte: todayDate, lt: tomorrowDate },
       },
       select: { dueDate: true, completedAt: true },
@@ -222,6 +243,8 @@ export async function getJourneyDashboard(user: CurrentUser) {
     workspaceTasks: workspaceCards.map((card) => ({
       id: card.id,
       title: card.title,
+      description: card.description,
+      priority: card.priority,
       dueDate: card.dueDate,
       completedAt: card.completedAt,
       listName: card.list.name,

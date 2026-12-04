@@ -10,6 +10,7 @@ const ITEMS = [
   { href: "/admin/pricing", label: "Giá gói" },
   { href: "/admin/moderation", label: "Kiểm duyệt" },
   { href: "/admin/challenges", label: "Thử thách chính thức" },
+  { href: "/admin/settings", label: "Cài đặt chung" },
 ];
 
 export function AdminNav() {

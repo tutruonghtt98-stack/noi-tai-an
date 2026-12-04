@@ -6,7 +6,6 @@ import { getOptionalUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
 import { googleEnabled } from "@/auth";
 import { signInGoogle } from "@/actions/auth";
-import { Logo } from "@/components/logo";
 import { LocaleSwitch } from "./locale-switch";
 import { LoginBackground } from "./login-background";
 
@@ -41,14 +40,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       {/* Bảng thương hiệu */}
       <section className="pointer-events-none relative hidden p-12 lg:flex lg:flex-col lg:justify-between">
         <div className="relative">
-          <span className="inline-flex items-center gap-2.5">
-            <svg viewBox="0 0 32 32" className="size-8" aria-hidden>
-              <rect x="1" y="1" width="30" height="30" rx="10" fill="#fff" />
-              <circle cx="16" cy="16" r="8.5" fill="none" stroke="var(--accent)" strokeWidth="3" />
-              <circle cx="16" cy="16" r="3" fill="var(--accent)" />
-            </svg>
-            <span className="text-xl font-semibold tracking-tight">{t.brand.name}</span>
-          </span>
+          <img src="/logo-wordmark-white.svg" alt={t.brand.name} className="h-8 w-auto" />
         </div>
         <div className="relative max-w-lg">
           <p className="text-sm font-medium uppercase tracking-[0.2em] text-accent">{t.brand.tagline}</p>
@@ -73,7 +65,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <section className="pointer-events-none flex flex-col px-6 py-8 sm:px-12">
         <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-3">
           <span className="lg:invisible">
-            <Logo className="[--ink:#fff]" />
+            <img src="/logo-wordmark-white.svg" alt={t.brand.name} className="h-7 w-auto" />
           </span>
           <LocaleSwitch locale={locale} />
         </div>

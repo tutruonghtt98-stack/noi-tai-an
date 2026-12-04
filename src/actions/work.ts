@@ -731,6 +731,7 @@ export async function getWorkCardModalData(cardId: string) {
         canApprove,
         dueDate: row.dueDate ? row.dueDate.toISOString() : null,
         startDate: row.startDate ? row.startDate.toISOString() : null,
+        completedAt: row.completedAt ? row.completedAt.toISOString() : null,
         priority: row.priority,
         sortOrder: row.sortOrder,
         checklist: Array.isArray(row.checklist) ? (row.checklist as unknown as ChecklistItem[]) : [],

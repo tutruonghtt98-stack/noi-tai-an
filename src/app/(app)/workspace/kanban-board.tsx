@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, CheckCircle2, Circle, Clock, Eye, Flag, GripVertical, type LucideIcon } from "lucide-react";
+import { AlertCircle, Calendar, CheckCircle2, Circle, Clock, Eye, Flag, GripVertical, type LucideIcon } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { useAction } from "@/lib/use-action";
 import { fmt } from "@/lib/i18n/format";
@@ -112,7 +112,10 @@ export function CardBody({ w, card, timezone, listName }: { w: Dict["work"]["wor
           </div>
         )}
         <div className="mt-2.5 flex items-center justify-between gap-2">
-          <span className="text-xs text-muted">{due ?? w.noDue}</span>
+          <span className="inline-flex items-center gap-1 text-xs text-muted">
+            <Calendar className="size-3.5 shrink-0" aria-hidden />
+            {due ?? w.noDue}
+          </span>
           {card.assignees.length > 0 && (
             <AvatarStack people={card.assignees.map((a) => ({ name: a.name ?? a.email }))} size={24} moreLabel={w.moreAssigneesLabel} />
           )}

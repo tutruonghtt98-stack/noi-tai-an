@@ -117,8 +117,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
               <CountUp value={Math.round(report.onTimeRate * 100)} suffix="%" />
             </p>
             <p className="mb-5 mt-1 text-sm text-muted">{fmt(w.onTimeRateNote, { n: report.buckets.early + report.buckets.onTime + report.buckets.late })}</p>
-            <h3 className="mb-3 text-sm font-medium text-ink-2">{w.byBoard}</h3>
-            {report.byBoardRate.length === 0 ? <p className="text-sm text-muted">{w.byBoardEmpty}</p> : <BarList items={report.byBoardRate} />}
+            <h3 className="mb-3 text-sm font-medium text-ink-2">{w.byTask}</h3>
+            {report.byTaskRate.length === 0 ? <p className="text-sm text-muted">{w.byTaskEmpty}</p> : <BarList items={report.byTaskRate} />}
           </section>
         </div>
 
@@ -135,7 +135,6 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                 <thead>
                   <tr className="border-b border-line text-left text-xs font-medium uppercase tracking-wide text-muted">
                     <th className="pb-3 pr-4 font-medium">{w.colTask}</th>
-                    <th className="pb-3 pr-4 font-medium">{w.colBoard}</th>
                     <th className="pb-3 pr-4 font-medium">{w.colDue}</th>
                     <th className="pb-3 pr-4 font-medium">{w.colCompleted}</th>
                     <th className="pb-3 font-medium">{w.colStatus}</th>
@@ -145,7 +144,6 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                   {report.rows.map((r) => (
                     <tr key={r.id} className="border-b border-line last:border-0">
                       <td className="py-3 pr-4 font-medium">{r.title}</td>
-                      <td className="py-3 pr-4 text-ink-2">{r.board}</td>
                       <td className="tabular py-3 pr-4 text-ink-2">{fmtDate(r.dueDate)}</td>
                       <td className="tabular py-3 pr-4 text-ink-2">{fmtDateTime(r.completedAt)}</td>
                       <td className="py-3">
