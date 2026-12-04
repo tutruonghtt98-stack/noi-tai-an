@@ -318,11 +318,16 @@ export default async function JourneyPage() {
         </div>
       </StaggerReveal>
 
-      <div className="mt-[var(--gap)] grid gap-[var(--gap)] xl:grid-cols-[minmax(0,1fr)_20rem]">
+      {/* Trên mobile (1 cột), thứ tự xếp theo order-*: Công việc cần làm -> cột phụ (Thức dậy/Nghỉ/
+         Trích dẫn/Thành tích) -> Khép lại ngày ở cuối cùng. Trên xl (2 cột), 3 khối này được ghim lại
+         đúng vị trí gốc bằng col-start/row-start: cột chính có Công việc cần làm (hàng 1) rồi Khép lại
+         ngày (hàng 2), cột phụ nằm bên phải trải dài cả 2 hàng. */}
+      <div className="mt-[var(--gap)] grid gap-[var(--gap)] xl:grid-cols-[minmax(0,1fr)_20rem] xl:grid-rows-[auto_auto]">
         <StaggerReveal
           asChild={false}
           slide={{ direction: "up", offset: 16 }}
           holdDelay={60}
+          className="order-1 xl:order-none xl:col-start-1 xl:row-start-1"
         >
           <div className="grid gap-[var(--gap)]">
             <JourneyControls
@@ -354,15 +359,14 @@ export default async function JourneyPage() {
                 done: journey.completedWeeklyOptionIds.includes(g.optionId),
               }))}
             />
-            <JourneyReflectionCard
-              dayScore={journey.dailyScore}
-              reflection={journey.dayRecord.reflection}
-              dayStatus={journey.dayRecord.status}
-            />
           </div>
         </StaggerReveal>
 
-        <StaggerReveal slide={{ direction: "up", offset: 16 }} holdDelay={60}>
+        <StaggerReveal
+          slide={{ direction: "up", offset: 16 }}
+          holdDelay={60}
+          className="order-2 xl:order-none xl:col-start-2 xl:row-start-1 xl:row-span-2"
+        >
           <aside className="grid grid-cols-1 content-start gap-[var(--gap)]">
             <section className="card" aria-labelledby="weekly-challenge">
               <AsideCardHead
@@ -424,6 +428,14 @@ export default async function JourneyPage() {
             </section>
           </aside>
         </StaggerReveal>
+
+        <div className="order-3 xl:order-none xl:col-start-1 xl:row-start-2">
+          <JourneyReflectionCard
+            dayScore={journey.dailyScore}
+            reflection={journey.dayRecord.reflection}
+            dayStatus={journey.dayRecord.status}
+          />
+        </div>
       </div>
     </>
   );

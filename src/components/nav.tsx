@@ -74,7 +74,7 @@ export function MobileNav() {
             value={href}
             className={cn(
               "relative z-10 flex h-16 flex-col items-center justify-center gap-1 whitespace-nowrap px-3.5 text-[0.625rem] font-medium data-[minimized]:size-12 data-[minimized]:px-0",
-              active ? "text-ink" : "text-muted",
+              active ? "text-accent-ink" : "text-muted",
             )}
           >
             <Link href={href} aria-current={active ? "page" : undefined}>
@@ -98,7 +98,7 @@ export function MobileNav() {
         className="fixed inset-x-4 z-40 mx-auto flex w-fit max-w-full items-center md:hidden"
         style={{ bottom: "calc(1rem + env(safe-area-inset-bottom))" }}
       >
-        <BottomNavigationHighlight className="absolute inset-x-1 inset-y-1.5 rounded-full bg-accent-soft">
+        <BottomNavigationHighlight className="absolute inset-x-1 inset-y-1.5 rounded-full">
           <ul className="relative mx-auto flex items-stretch gap-1 rounded-full bg-surface px-2.5 shadow-pop ring-1 ring-line">
             <Effects asChild fade blur slide={{ direction: "up", offset: 10 }} holdDelay={40}>
               {primary.slice(0, 2).map(renderItem)}

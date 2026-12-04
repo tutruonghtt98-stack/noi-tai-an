@@ -143,9 +143,9 @@ export function JourneyControls({
                       </button>
                       <WorkCardTrigger cardId={task.id} className="min-w-0 flex-1 text-left">
                         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                          <h3 className={`flex items-center gap-2 font-medium ${done && !pendingReview ? "text-muted line-through" : ""}`}>
-                            {task.title}
-                            {pendingReview && <span className="badge bg-ochre/15 text-ochre-ink">{t.journey.workspaceTaskPendingReview}</span>}
+                          <h3 className={`flex min-w-0 flex-wrap items-center gap-2 font-medium ${done && !pendingReview ? "text-muted line-through" : ""}`}>
+                            <span className="min-w-0 break-words">{task.title}</span>
+                            {pendingReview && <span className="badge shrink-0 bg-ochre/15 text-ochre-ink">{t.journey.workspaceTaskPendingReview}</span>}
                           </h3>
                           <span className="tabular text-xs text-muted">
                             {task.dueDate ? new Date(task.dueDate).toLocaleDateString("vi-VN") : t.journey.workspaceTaskNoDueDate}
@@ -395,7 +395,7 @@ export function JourneyWakeUpCard({
         <>
           <div className="flex w-full items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 text-sm">
             <AlarmClock className="size-4 shrink-0 text-accent-ink" aria-hidden />
-            <span className="flex-1 whitespace-nowrap">
+            <span className="min-w-0 flex-1 truncate">
               Giờ thức dậy cố định: <span className="tabular font-semibold">{wakeTime}</span>
             </span>
             {!wakeConfirmedAt && (
