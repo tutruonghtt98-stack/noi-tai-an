@@ -5,7 +5,6 @@ import { useState, useSyncExternalStore } from "react";
 import { LayoutGrid, Target, Repeat, Users2, Kanban, Building2, ChartColumn, Settings, Plus, Compass, Wallet, type LucideIcon } from "lucide-react";
 import {
   BottomNavigation,
-  BottomNavigationAccessory,
   BottomNavigationHighlight,
   BottomNavigationHighlightItem,
   BottomNavigationItem,
@@ -51,8 +50,9 @@ function useIsMobile() {
   return useSyncExternalStore(subscribeMobile, () => window.matchMedia(MOBILE_QUERY).matches, () => false);
 }
 
-/** Điều hướng dưới cùng cho mobile: thanh nổi bo tròn với 4 mục chính + nút "+" tròn tách riêng
- * mở các mục còn lại. Vệt sáng trượt theo mục active, icon nhấn nhẹ khi chạm, tự ẩn khi cuộn trang. */
+/** Điều hướng dưới cùng cho mobile: một thanh nổi bo tròn duy nhất gồm 4 mục chính và nút "+" (mở
+ * các mục còn lại) chen ở giữa, không còn tách rời khỏi thanh. Vệt sáng trượt theo mục active,
+ * icon nhấn nhẹ khi chạm, tự ẩn khi cuộn trang. */
 export function MobileNav() {
   const path = usePathname();
   const { t } = useI18n();
@@ -64,53 +64,60 @@ export function MobileNav() {
 
   if (!isMobile) return null;
 
+  const renderItem = ({ href, key, icon: Icon }: Item) => {
+    const active = isActive(path, href);
+    return (
+      <li key={href}>
+        <BottomNavigationHighlightItem value={href}>
+          <BottomNavigationItem
+            asChild
+            value={href}
+            className={cn(
+              "relative z-10 flex h-16 flex-col items-center justify-center gap-1 whitespace-nowrap px-3.5 text-[0.625rem] font-medium data-[minimized]:size-12 data-[minimized]:px-0",
+              active ? "text-ink" : "text-muted",
+            )}
+          >
+            <Link href={href} aria-current={active ? "page" : undefined}>
+              <Icon className="size-5" aria-hidden />
+              <BottomNavigationLabel className="whitespace-nowrap">{t.nav[key]}</BottomNavigationLabel>
+            </Link>
+          </BottomNavigationItem>
+        </BottomNavigationHighlightItem>
+      </li>
+    );
+  };
+
   return (
     <>
+      {/* Một thanh pill duy nhất chứa cả 4 mục chính lẫn nút "+" ở giữa (không còn nút "+" tách
+         riêng nổi bên ngoài), để toàn bộ thanh điều hướng liền một khối. */}
       <BottomNavigation
         value={activeValue}
         scrollBehavior="minimize"
         aria-label={t.nav.mainNav}
-        className="fixed inset-x-4 z-40 mx-auto flex w-fit max-w-full items-center gap-2.5 md:hidden"
+        className="fixed inset-x-4 z-40 mx-auto flex w-fit max-w-full items-center md:hidden"
         style={{ bottom: "calc(1rem + env(safe-area-inset-bottom))" }}
       >
         <BottomNavigationHighlight className="absolute inset-x-1 inset-y-1.5 rounded-full bg-accent-soft">
-          <ul className="relative mx-auto flex items-stretch rounded-full bg-surface px-2.5 shadow-pop ring-1 ring-line">
+          <ul className="relative mx-auto flex items-stretch gap-1 rounded-full bg-surface px-2.5 shadow-pop ring-1 ring-line">
             <Effects asChild fade blur slide={{ direction: "up", offset: 10 }} holdDelay={40}>
-              {primary.map(({ href, key, icon: Icon }) => {
-                const active = isActive(path, href);
-                return (
-                  <li key={href}>
-                    <BottomNavigationHighlightItem value={href}>
-                      <BottomNavigationItem
-                        asChild
-                        value={href}
-                        className={cn(
-                          "relative z-10 flex h-16 flex-col items-center justify-center gap-1 whitespace-nowrap px-3.5 text-[0.625rem] font-medium data-[minimized]:size-12 data-[minimized]:px-0",
-                          active ? "text-ink" : "text-muted",
-                        )}
-                      >
-                        <Link href={href} aria-current={active ? "page" : undefined}>
-                          <Icon className="size-5" aria-hidden />
-                          <BottomNavigationLabel className="whitespace-nowrap">{t.nav[key]}</BottomNavigationLabel>
-                        </Link>
-                      </BottomNavigationItem>
-                    </BottomNavigationHighlightItem>
-                  </li>
-                );
-              })}
+              {primary.slice(0, 2).map(renderItem)}
+            </Effects>
+            <li className="flex shrink-0 items-center">
+              <button
+                type="button"
+                onClick={() => setOpen(true)}
+                aria-label={t.nav.more}
+                className="relative z-10 flex size-12 items-center justify-center rounded-full bg-ink text-bg active:scale-95"
+              >
+                <Plus className="size-5" aria-hidden />
+              </button>
+            </li>
+            <Effects asChild fade blur slide={{ direction: "up", offset: 10 }} holdDelay={40}>
+              {primary.slice(2).map(renderItem)}
             </Effects>
           </ul>
         </BottomNavigationHighlight>
-        <BottomNavigationAccessory className="size-16 shrink-0 rounded-full bg-ink shadow-pop data-[minimized]:size-12">
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-label={t.nav.more}
-            className="flex size-full items-center justify-center rounded-full text-bg active:scale-95"
-          >
-            <Plus className="size-6" aria-hidden />
-          </button>
-        </BottomNavigationAccessory>
       </BottomNavigation>
       <Modal open={open} onClose={() => setOpen(false)} title={t.nav.more}>
         <ul className="grid grid-cols-2 gap-3">

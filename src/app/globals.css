@@ -399,6 +399,9 @@ h1, h2, h3 {
   .field {
     display: grid;
     gap: 0.375rem;
+    /* Không có min-width: 0, một input nội dung co giãn tối thiểu lớn (vd type="date" trên mobile)
+       có thể ép cả cột grid cha rộng ra ngoài khung, làm ô này trông dài hơn các ô khác cùng hàng. */
+    min-width: 0;
   }
   .label {
     font-size: 0.875rem;

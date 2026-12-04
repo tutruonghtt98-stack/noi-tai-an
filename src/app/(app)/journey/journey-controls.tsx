@@ -101,15 +101,19 @@ export function JourneyControls({
   return (
     <div className="grid gap-[var(--gap)]">
       <section className="card" aria-labelledby="core-missions">
-        <div className="mb-5 flex items-end justify-between gap-3 border-b border-line pb-4">
-          <div className="flex items-center gap-3">
-            <span className="icon-btn icon-btn-plain text-accent-ink"><ListChecks className="size-5" aria-hidden /></span>
-            <div>
-              <p className="text-xs font-semibold uppercase text-muted">{t.journey.workspaceTasksEyebrow}</p>
-              <h2 id="core-missions" className="card-title text-xl">Công việc cần làm</h2>
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-x-3 gap-y-2 border-b border-line pb-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="icon-btn icon-btn-plain shrink-0 text-accent-ink"><ListChecks className="size-5" aria-hidden /></span>
+            <div className="min-w-0">
+              <p className="truncate text-xs font-semibold uppercase text-muted">{t.journey.workspaceTasksEyebrow}</p>
+              <h2 id="core-missions" className="card-title truncate text-xl">Công việc cần làm</h2>
             </div>
           </div>
-          {coreTab === "day" && <span className="tabular rounded-full bg-surface-2 px-2.5 py-1 text-sm font-medium">{workspaceTasks.length} {t.journey.workspaceTasksTodayLabel}</span>}
+          {coreTab === "day" && (
+            <span className="tabular shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-sm font-medium">
+              {workspaceTasks.length} {t.journey.workspaceTasksTodayLabel}
+            </span>
+          )}
         </div>
 
         <div role="tablist" aria-label="Công việc cần làm" className="segmented mb-4">
@@ -604,12 +608,12 @@ export function JourneyReflectionCard({
 
   return (
     <section className="card" aria-labelledby="daily-reflection">
-      <div className="mb-4 flex items-end justify-between gap-3 border-b border-line pb-4">
-        <div>
-          <p className="text-xs font-semibold uppercase text-muted">{t.journey.reflectionEyebrow}</p>
-          <h2 id="daily-reflection" className="card-title text-xl">Khép lại ngày</h2>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-x-3 gap-y-2 border-b border-line pb-4">
+        <div className="min-w-0">
+          <p className="truncate text-xs font-semibold uppercase text-muted">{t.journey.reflectionEyebrow}</p>
+          <h2 id="daily-reflection" className="card-title truncate text-xl">Khép lại ngày</h2>
         </div>
-        <span className="tabular rounded-full bg-surface-2 px-2.5 py-1 text-sm font-medium">{t.journey.dailyScoreLabel} {dayScore}/100</span>
+        <span className="tabular shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-sm font-medium">{t.journey.dailyScoreLabel} {dayScore}/100</span>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="field">
