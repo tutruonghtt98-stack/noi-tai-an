@@ -762,6 +762,8 @@ const vi = {
       submitForReview: "Gửi sang Xem lại",
       cardSubmittedForReview: "Đã gửi sang Xem lại.",
       cannotApproveCard: "Chỉ chủ bảng và người duyệt mới được đánh dấu hoàn thành thẻ này.",
+      advanceCard: "Chuyển sang bước tiếp theo",
+      advanceCardDone: "Đã chuyển sang bước tiếp theo.",
       myBoards: "Bảng của tôi",
       newBoard: "+ Bảng mới",
       newBoardTitle: "Tạo bảng mới",

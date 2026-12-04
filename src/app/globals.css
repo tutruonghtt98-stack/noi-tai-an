@@ -502,13 +502,13 @@ h1, h2, h3 {
   }
 
   .wsx-col {
-    background: var(--surface-3);
+    background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 0.625rem;
   }
   .wsx-item {
     background: var(--surface);
-    border: 1px solid var(--line);
+    border: 1px solid color-mix(in oklab, var(--ink) 14%, var(--line));
     border-radius: 0.5rem;
     box-shadow: none;
   }

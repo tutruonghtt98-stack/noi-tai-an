@@ -81,21 +81,28 @@ async function ensureDefaultBoard(userId: string) {
 }
 
 /** Không có cron nền, nên "quét" ngay trước khi đọc dữ liệu: thẻ đã quá hạn (dueDate đã qua) mà chưa ở
- * cột "Hoàn thành" (và chưa ở sẵn "Quá hạn") thì tự động chuyển sang cột "Quá hạn" của đúng bảng đó. */
+ * cột "Hoàn thành" (và chưa ở sẵn "Quá hạn") thì tự động chuyển sang cột "Quá hạn" của đúng bảng đó.
+ * Bỏ qua thẻ đang ở "Xem lại": thẻ đó đã được người phụ trách chủ động gửi lên chờ chủ bảng duyệt,
+ * nên không được kéo ngược lại Quá hạn chỉ vì hạn chót đã qua — nếu không, người được cấp quyền (không
+ * phải chủ bảng/người duyệt) sẽ không bao giờ đưa được thẻ ra khỏi Quá hạn. */
 async function sweepOverdueCards() {
   const overdueLists = await db.workList.findMany({ where: { name: "listOverdue" }, select: { id: true, boardId: true } });
   if (!overdueLists.length) return;
-  const doneLists = await db.workList.findMany({ where: { name: "listDone", boardId: { in: overdueLists.map((l) => l.boardId) } }, select: { id: true, boardId: true } });
-  const doneByBoard = new Map(doneLists.map((l) => [l.boardId, l.id]));
+  const keepLists = await db.workList.findMany({
+    where: { name: { in: ["listDone", "listReview"] }, boardId: { in: overdueLists.map((l) => l.boardId) } },
+    select: { id: true, boardId: true },
+  });
+  const keepByBoard = new Map<string, string[]>();
+  for (const l of keepLists) keepByBoard.set(l.boardId, [...(keepByBoard.get(l.boardId) ?? []), l.id]);
   const now = new Date();
   await Promise.all(
     overdueLists.map((ol) => {
-      const doneId = doneByBoard.get(ol.boardId);
+      const keepIds = keepByBoard.get(ol.boardId) ?? [];
       return db.workCard.updateMany({
         where: {
           list: { boardId: ol.boardId },
           dueDate: { lt: now },
-          listId: { notIn: doneId ? [ol.id, doneId] : [ol.id] },
+          listId: { notIn: [ol.id, ...keepIds] },
         },
         data: { listId: ol.id },
       });

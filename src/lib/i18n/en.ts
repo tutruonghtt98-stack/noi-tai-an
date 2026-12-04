@@ -764,6 +764,8 @@ const en: Dict = {
       submitForReview: "Send to review",
       cardSubmittedForReview: "Sent to review.",
       cannotApproveCard: "Only the board owner or the assigned reviewer can mark this card as done.",
+      advanceCard: "Move to next step",
+      advanceCardDone: "Moved to the next step.",
       myBoards: "My boards",
       newBoard: "+ New board",
       newBoardTitle: "Create a new board",

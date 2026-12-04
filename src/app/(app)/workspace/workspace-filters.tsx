@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { CalendarDays, Filter, LayoutGrid } from "lucide-react";
+import { CalendarDays, Filter } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { cn } from "@/lib/cn";
 import { isoInZone, type ISODate } from "@/lib/dates";
@@ -29,7 +29,6 @@ export function WorkspaceFilters({
   weekStartsOn,
   openCardId,
   view,
-  boardOptions,
 }: {
   lists: SerializedList[];
   boardListsByBoardId: Record<string, { id: string; name: string }[]>;
@@ -41,14 +40,12 @@ export function WorkspaceFilters({
   weekStartsOn: number;
   openCardId?: string;
   view: WorkView;
-  boardOptions: { id: string; name: string }[];
 }) {
   const { t } = useI18n();
   const w = t.work.workspace;
   const [timeRange, setTimeRange] = useState<WorkTimeRange>("today");
   const [assigneeEmail, setAssigneeEmail] = useState("");
   const [status, setStatus] = useState("");
-  const [boardId, setBoardId] = useState("");
 
   const timeLabel: Record<WorkTimeRange, string> = {
     all: w.filterTimeAll,
@@ -61,20 +58,21 @@ export function WorkspaceFilters({
   };
 
   const filteredLists = useMemo(() => {
-    // "Hôm nay" không phải khoảng ngày thuần: việc trễ hạn CHƯA xong (còn ở cột Quá hạn/Cần
-    // làm/Đang làm/Xem lại) vẫn phải hiện, không chỉ đúng hạn chót = hôm nay. Chỉ loại thẻ đã ở
-    // cột Hoàn thành (xong từ trước, không còn là việc "của hôm nay" nữa).
+    // "Hôm nay" không phải khoảng ngày thuần: mọi việc CHƯA xong (còn ở cột Quá hạn/Cần làm/Đang
+    // làm/Xem lại) đều phải hiện — kể cả chưa có hạn chót — vì đó vẫn là việc "của hôm nay". Chỉ lọc
+    // theo hạn chót đúng hôm nay với thẻ đã ở cột Hoàn thành (xong từ trước thì không còn là việc "của
+    // hôm nay" nữa, trừ khi xong đúng hôm nay).
     const range = timeRange === "today" ? null : timeRangeFor(timeRange, today, weekStartsOn);
     return lists.map((list) => {
       if (status && list.name !== status) return { ...list, cards: [] };
       const cards = list.cards.filter((card) => {
-        if (boardId && card.boardId !== boardId) return false;
         if (assigneeEmail && !card.assignees.some((a) => a.email === assigneeEmail)) return false;
         if (timeRange === "today") {
-          if (!card.dueDate) return false;
-          const due = isoInZone(new Date(card.dueDate), timezone);
-          if (due > today) return false;
-          if (due < today && list.name === "listDone") return false;
+          if (list.name === "listDone") {
+            if (!card.dueDate) return false;
+            const due = isoInZone(new Date(card.dueDate), timezone);
+            if (due !== today) return false;
+          }
         } else if (range) {
           if (!card.dueDate) return false;
           const due = isoInZone(new Date(card.dueDate), timezone);
@@ -84,7 +82,7 @@ export function WorkspaceFilters({
       });
       return { ...list, cards };
     });
-  }, [lists, timeRange, assigneeEmail, status, boardId, today, weekStartsOn, timezone]);
+  }, [lists, timeRange, assigneeEmail, status, today, weekStartsOn, timezone]);
 
   return (
     <div className="grid gap-4">
@@ -127,12 +125,6 @@ export function WorkspaceFilters({
             onChange={setStatus}
             placeholder={w.filterAllStatuses}
             options={lists.map((l) => ({ value: l.name, label: w[l.name as keyof typeof w] ?? l.name, icon: STATUS_ICON[l.name] }))}
-          />
-          <FilterSelect
-            value={boardId}
-            onChange={setBoardId}
-            placeholder={w.filterAllProjects}
-            options={boardOptions.map((b) => ({ value: b.id, label: b.name, icon: LayoutGrid }))}
           />
         </div>
       </div>

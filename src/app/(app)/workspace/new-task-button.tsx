@@ -29,7 +29,6 @@ export function NewTaskButton({
   const [assignees, setAssignees] = useState<string[]>([]);
   const assigneesRef = useRef<AssigneesPickerHandle>(null);
   const [reviewerEmail, setReviewerEmail] = useState("");
-  const [teamId, setTeamId] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [status, setStatus] = useState(DEFAULT_LISTS[0]!.name);
   const [priority, setPriority] = useState<WorkCardPriority>("NORMAL");
@@ -40,7 +39,6 @@ export function NewTaskButton({
     setDescription("");
     setAssignees([]);
     setReviewerEmail("");
-    setTeamId("");
     setDueDate("");
     setStatus(DEFAULT_LISTS[0]!.name);
     setPriority("NORMAL");
@@ -70,7 +68,6 @@ export function NewTaskButton({
                   description: description || undefined,
                   assignees: finalAssignees,
                   reviewerEmail: reviewerEmail || undefined,
-                  teamId: teamId || undefined,
                   dueDate: dueDate || undefined,
                   priority,
                 }),
@@ -126,20 +123,6 @@ export function NewTaskButton({
                 <AssigneePicker value={reviewerEmail} onChange={setReviewerEmail} members={members} placeholder={w.cardReviewerPh} />
                 <span className="mt-1 block text-xs text-muted">{w.cardReviewerHint}</span>
               </label>
-              {teams.length > 0 && (
-                <label className="field">
-                  <span className="label">{w.cardTeam}</span>
-                  <select className="input" value={teamId} onChange={(e) => setTeamId(e.target.value)}>
-                    <option value="">{w.cardTeamNone}</option>
-                    {teams.map((team) => (
-                      <option key={team.id} value={team.id}>
-                        {team.name}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="mt-1 block text-xs text-muted">{w.cardTeamHint}</span>
-                </label>
-              )}
             </div>
           </div>
           <div className="rounded-xl border border-line p-4">

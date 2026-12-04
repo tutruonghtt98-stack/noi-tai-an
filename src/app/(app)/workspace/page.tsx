@@ -88,7 +88,6 @@ export default async function WorkspacePage({ searchParams }: { searchParams: Pr
         weekStartsOn={user.weekStartsOn}
         openCardId={sp.card}
         view={view}
-        boardOptions={boardsForList.map((b) => ({ id: b.id, name: b.name }))}
       />
     </>
   );

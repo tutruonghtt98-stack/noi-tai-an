@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, CheckCircle2, Circle, Clock, Eye, Check, Flag, GripVertical, type LucideIcon } from "lucide-react";
+import { AlertCircle, CheckCircle2, Circle, Clock, Eye, Flag, GripVertical, type LucideIcon } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { useAction } from "@/lib/use-action";
 import { fmt } from "@/lib/i18n/format";
@@ -12,6 +12,7 @@ import { AvatarStack } from "@/components/ui/avatar-stack";
 import { StaggerReveal } from "@/components/ui/stagger-reveal";
 import { daysBetween, isoInZone, todayISO } from "@/lib/dates";
 import { CardModal, type SerializedCard } from "./card-modal";
+import { AdvanceQuickAction } from "./advance-quick-action";
 import type { MemberOption } from "./assignee-picker";
 import type { Dict } from "@/lib/i18n/vi";
 
@@ -37,11 +38,11 @@ export const PRIORITY_TEXT_CLASS: Record<WorkCardPriority, string> = {
 };
 
 export const STATUS_BADGE_CLASS: Record<string, string> = {
-  muted: "bg-muted/15 text-ink-2",
-  mist: "bg-mist/15 text-mist-ink",
-  ochre: "bg-ochre/15 text-ochre-ink",
-  jade: "bg-jade/15 text-jade-ink",
-  danger: "bg-danger/15 text-danger",
+  muted: "bg-muted text-[#f3f0e9]",
+  mist: "bg-mist text-mist-ink",
+  ochre: "bg-ochre text-ochre-ink",
+  jade: "bg-jade text-jade-ink",
+  danger: "bg-danger text-[#f3f0e9]",
 };
 export const STATUS_BORDER_CLASS: Record<string, string> = {
   muted: "border-muted/40",
@@ -73,33 +74,51 @@ export function dueLabel(w: Dict["work"]["workspace"], due: string | null, timez
   return fmt(w.overdue, { n: Math.abs(diffDays) });
 }
 
-export function CardBody({ w, card, timezone }: { w: Dict["work"]["workspace"]; card: SerializedCard; timezone: string }) {
+/** Thẻ ở cột nào thì bấm nút tròn sẽ tự chuyển sang bước kế tiếp của quy trình — ẩn ở Hoàn thành
+ * (không còn bước sau) và ở Xem lại chỉ hiện với người được duyệt (chủ bảng/người duyệt), vì bước
+ * kế tiếp từ Xem lại là duyệt vào Hoàn thành. */
+function canAdvanceFrom(listName: string | undefined, canApprove: boolean) {
+  if (!listName || listName === "listDone") return false;
+  if (listName === "listReview") return canApprove;
+  return true;
+}
+
+export function CardBody({ w, card, timezone, listName }: { w: Dict["work"]["workspace"]; card: SerializedCard; timezone: string; listName?: string }) {
   const total = card.checklist.length;
   const done = card.checklist.filter((c) => c.done).length;
   const pct = total ? Math.round((done / total) * 100) : 0;
   const due = dueLabel(w, card.dueDate, timezone);
+  const PriorityIcon = PRIORITY_ICON[card.priority];
+  const priorityLabel: Record<WorkCardPriority, string> = { LOW: w.priorityLow, NORMAL: w.priorityNormal, URGENT: w.priorityUrgent };
   return (
-    <>
-      {card.label && <span className="badge mb-2">{card.label}</span>}
-      <p className="font-medium leading-snug">{card.title}</p>
-      {card.description && <p className="mt-1 line-clamp-2 text-xs text-muted">{card.description}</p>}
-      {total > 0 && (
-        <div className="mt-2">
-          <p className="tabular text-xs text-muted">
-            {done}/{total}
-          </p>
-          <div className="progress mt-1">
-            <span style={{ width: `${pct}%` }} />
-          </div>
-        </div>
-      )}
-      <div className="mt-2.5 flex items-center justify-between gap-2">
-        <span className="text-xs text-muted">{due ?? w.noDue}</span>
-        {card.assignees.length > 0 && (
-          <AvatarStack people={card.assignees.map((a) => ({ name: a.name ?? a.email }))} size={24} moreLabel={w.moreAssigneesLabel} />
-        )}
+    <div>
+      <div className="flex items-center gap-1.5">
+        {/* Lane rộng cố định bằng đúng nút tròn, luôn chiếm chỗ kể cả khi ẩn nút — để mô tả/hạn
+           chót bên dưới (thụt vào cùng khoảng, xem pl bên dưới) luôn thẳng hàng với tên thẻ. */}
+        <div className="flex size-4 shrink-0 items-center justify-center">{canAdvanceFrom(listName, card.canApprove) && <AdvanceQuickAction cardId={card.id} />}</div>
+        <p className="min-w-0 flex-1 truncate font-medium leading-snug">{card.title}</p>
+        <PriorityIcon className={cn("size-3.5 shrink-0 fill-current", PRIORITY_TEXT_CLASS[card.priority])} aria-label={priorityLabel[card.priority]} />
       </div>
-    </>
+      <div className="pl-[1.375rem]">
+        {card.description && <p className="mt-1 truncate text-xs text-muted">{card.description}</p>}
+        {total > 0 && (
+          <div className="mt-2">
+            <p className="tabular text-xs text-muted">
+              {done}/{total}
+            </p>
+            <div className="progress mt-1">
+              <span style={{ width: `${pct}%` }} />
+            </div>
+          </div>
+        )}
+        <div className="mt-2.5 flex items-center justify-between gap-2">
+          <span className="text-xs text-muted">{due ?? w.noDue}</span>
+          {card.assignees.length > 0 && (
+            <AvatarStack people={card.assignees.map((a) => ({ name: a.name ?? a.email }))} size={24} moreLabel={w.moreAssigneesLabel} />
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -209,12 +228,6 @@ export function KanbanBoard({
     resetDrag();
   };
 
-  const approveCard = (card: SerializedCard) => {
-    const target = boardListsByBoardId[card.boardId]?.find((l) => l.name === "listDone")?.id;
-    if (!target) return;
-    exec(() => moveWorkCard(card.id, target), { success: w.cardApproved });
-  };
-
   return (
     <>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
@@ -247,7 +260,6 @@ export function KanbanBoard({
               ) : (
                 list.cards.map((card) => {
                   const isDraggingThis = drag?.card.id === card.id;
-                  const showApprove = card.canApprove && list.name === "listReview" && !!boardListsByBoardId[card.boardId]?.find((l) => l.name === "listDone");
                   const locked = list.name === "listDone" && !card.canApprove;
                   return (
                     <div
@@ -270,20 +282,7 @@ export function KanbanBoard({
                         <div className="mb-1 flex items-center justify-between">
                           <GripVertical className="size-3.5 shrink-0 text-muted" aria-label={w.dragHandleLabel} />
                         </div>
-                        <CardBody w={w} card={card} timezone={timezone} />
-                        {showApprove && (
-                          <button
-                            type="button"
-                            className="btn btn-soft mt-2.5 w-full !py-1.5 text-xs text-jade-ink"
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              approveCard(card);
-                            }}
-                          >
-                            <Check className="size-3.5" aria-hidden /> {w.approveCard}
-                          </button>
-                        )}
+                        <CardBody w={w} card={card} timezone={timezone} listName={list.name} />
                       </div>
                     </div>
                   );

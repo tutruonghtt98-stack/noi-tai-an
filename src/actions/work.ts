@@ -636,6 +636,41 @@ export async function submitWorkCardForReview(cardId: string) {
   });
 }
 
+/** Nút tròn trơn trước tên thẻ trên Kanban — bấm để tự chuyển thẻ sang bước tiếp theo của quy
+ * trình: Cần làm → Đang làm → Xem lại → Hoàn thành. Quá hạn và Xem lại dùng lại đúng logic
+ * duyệt/gửi xem lại (chủ bảng/người duyệt mới được chuyển thẳng vào Hoàn thành, người phụ trách
+ * thường chỉ gửi được sang Xem lại). Hoàn thành không còn bước tiếp theo nên không gọi được. */
+export async function advanceWorkCardQuick(cardId: string) {
+  return run(async () => {
+    const user = await requireUser();
+    const card = await db.workCard.findUnique({
+      where: { id: cardId },
+      select: { reviewerEmail: true, list: { select: { name: true, boardId: true, board: { select: { userId: true } } } } },
+    });
+    if (!card) throw new UserError("NOT_FOUND");
+    const canApprove = canApproveCardNested(card, user.id, user.email);
+    const fromName = card.list.name;
+    let nextName: string | null;
+    if (fromName === "listReview") {
+      if (!canApprove) throw new UserError("CANNOT_APPROVE_CARD");
+      nextName = "listDone";
+    } else if (fromName === "listOverdue") {
+      nextName = canApprove ? "listDone" : "listReview";
+    } else if (fromName === "listToDo") {
+      nextName = "listInProgress";
+    } else if (fromName === "listInProgress") {
+      nextName = "listReview";
+    } else {
+      nextName = null;
+    }
+    if (!nextName) throw new UserError("VALIDATION");
+    const nextList = await db.workList.findFirst({ where: { boardId: card.list.boardId, name: nextName } });
+    if (!nextList) throw new UserError("VALIDATION");
+    const res = await moveWorkCard(cardId, nextList.id);
+    if (!res.ok) throw new UserError(res.error);
+  });
+}
+
 export async function deleteWorkCard(id: string) {
   return run(async () => {
     const user = await requireUser();

@@ -297,20 +297,6 @@ export function CardModal({
                   <AssigneePicker value={reviewerEmail} onChange={setReviewerEmail} members={members} placeholder={w.cardReviewerPh} disabled={locked} />
                   <span className="mt-1 block text-xs text-muted">{w.cardReviewerHint}</span>
                 </label>
-                {canDelete && teams.length > 0 && (
-                  <label className="field">
-                    <span className="label">{w.cardTeam}</span>
-                    <select className="input" value={teamId} onChange={(e) => setTeamId(e.target.value)} disabled={locked}>
-                      <option value="">{w.cardTeamNone}</option>
-                      {teams.map((team) => (
-                        <option key={team.id} value={team.id}>
-                          {team.name}
-                        </option>
-                      ))}
-                    </select>
-                    <span className="mt-1 block text-xs text-muted">{w.cardTeamHint}</span>
-                  </label>
-                )}
               </div>
             </div>
 
