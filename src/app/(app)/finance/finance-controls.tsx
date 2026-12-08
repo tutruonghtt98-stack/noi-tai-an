@@ -234,6 +234,21 @@ export function CategoryCombobox({
     return () => cancelAnimationFrame(id);
   }, [open, adding]);
 
+  // WebKit (Safari lẫn Chrome trên iOS) có thể gửi lại một sự kiện click/chạm "ma" ngay sau cú chạm
+  // thật, nhắm vào toạ độ cũ nhưng dò lại theo layout MỚI — nếu đúng lúc đó phần tử dưới ngón tay vừa
+  // đổi (vd bấm "Thêm danh mục mới" khiến danh sách chuyển thành ô nhập tên), sự kiện lặp có thể trúng
+  // nhầm nút "Huỷ"/mục khác, bật xong tắt ngay trong một nhịp khiến trông như không phản hồi. Chặn mọi
+  // click lặp lại trong 300ms sau click thật trong khu vực này.
+  const lastActionAt = useRef(0);
+  const guard =
+    <Args extends unknown[]>(fn: (...args: Args) => void) =>
+    (...args: Args) => {
+      const now = Date.now();
+      if (now - lastActionAt.current < 300) return;
+      lastActionAt.current = now;
+      fn(...args);
+    };
+
   const iconFor = (category: string) =>
     defaultIcons[category] ?? CATEGORY_ICON_MAP[customCategories.find((c) => c.name === category)?.iconKey ?? ""] ?? Tag;
 
@@ -263,7 +278,10 @@ export function CategoryCombobox({
         className="input pr-9"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        onFocus={() => setOpen(true)}
+        onFocus={() => {
+          lastActionAt.current = Date.now();
+          setOpen(true);
+        }}
         placeholder={placeholder}
         maxLength={60}
         autoComplete="off"
@@ -296,10 +314,10 @@ export function CategoryCombobox({
                 ))}
               </div>
               <div className="flex gap-2">
-                <button type="button" className="btn btn-soft btn-sm" disabled={!newName.trim()} onClick={confirmAdd}>
+                <button type="button" className="btn btn-soft btn-sm" disabled={!newName.trim()} onClick={guard(confirmAdd)}>
                   {t.finance.save}
                 </button>
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAdding(false)}>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={guard(() => setAdding(false))}>
                   Huỷ
                 </button>
               </div>
@@ -316,10 +334,10 @@ export function CategoryCombobox({
                       role="option"
                       aria-selected={selected}
                       className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left hover:bg-surface-2"
-                      onClick={() => {
+                      onClick={guard(() => {
                         onChange(category);
                         setOpen(false);
-                      }}
+                      })}
                     >
                       <OptIcon className="size-4 shrink-0 text-muted" aria-hidden />
                       <span className="flex-1 truncate font-medium">{category}</span>
@@ -332,7 +350,7 @@ export function CategoryCombobox({
                 <button
                   type="button"
                   className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-accent-ink hover:bg-surface-2"
-                  onClick={() => setAdding(true)}
+                  onClick={guard(() => setAdding(true))}
                 >
                   <Plus className="size-4 shrink-0" aria-hidden />
                   <span className="flex-1 truncate font-medium">{t.finance.addCategoryOption}</span>
