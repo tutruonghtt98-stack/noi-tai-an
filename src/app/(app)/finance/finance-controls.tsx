@@ -204,6 +204,7 @@ export function CategoryCombobox({
   const [newIconKey, setNewIconKey] = useState(CATEGORY_ICON_CHOICES[0].key);
   const [customCategories, setCustomCategories] = useState<CustomCategory[]>([]);
   const ref = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setCustomCategories(loadCustomCategories(storageKey));
@@ -220,6 +221,18 @@ export function CategoryCombobox({
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
   }, [open]);
+
+  // Danh sách danh mục có thể dài hơn phần còn lại của khung nhìn trên mobile, đẩy mục "Thêm danh
+  // mục mới" xuống khuất sau thanh điều hướng/thanh công cụ trình duyệt — chạm vào đó không ăn vì
+  // thực chất chạm trúng lớp giao diện khác, không phải trang web. Tự cuộn cho cả bảng lọt hẳn vào
+  // khung nhìn ngay khi mở, để không mục nào bị khuất.
+  useEffect(() => {
+    if (!open) return;
+    const id = requestAnimationFrame(() => {
+      panelRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [open, adding]);
 
   const iconFor = (category: string) =>
     defaultIcons[category] ?? CATEGORY_ICON_MAP[customCategories.find((c) => c.name === category)?.iconKey ?? ""] ?? Tag;
@@ -257,7 +270,7 @@ export function CategoryCombobox({
       />
       <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
       {open && (
-        <div role={adding ? undefined : "listbox"} className="rise absolute z-50 mt-1.5 w-full overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-pop">
+        <div ref={panelRef} role={adding ? undefined : "listbox"} className="rise absolute z-50 mt-1.5 w-full overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-pop">
           {adding ? (
             <div className="grid gap-2 p-1">
               <input
