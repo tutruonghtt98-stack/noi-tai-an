@@ -168,7 +168,7 @@ export default async function JourneyPage() {
   const progress = Math.round(
     ((dayNumber - 1) / journey.journey.program.durationDays) * 100,
   );
-  const [xp, discipline, completedDays, quote, disciplineHistory] =
+  const [xp, discipline, completedDays, quote, disciplineHistory, xpHistory] =
     await Promise.all([
       db.journeyXPTransaction.aggregate({
         where: { journeyId: journey.journey.id },
@@ -192,6 +192,11 @@ export default async function JourneyPage() {
       db.disciplineTransaction.findMany({
         where: { journeyId: journey.journey.id },
         select: { occurredAt: true, points: true },
+        orderBy: { occurredAt: "asc" },
+      }),
+      db.journeyXPTransaction.findMany({
+        where: { journeyId: journey.journey.id },
+        select: { occurredAt: true, xp: true },
         orderBy: { occurredAt: "asc" },
       }),
     ]);
@@ -304,10 +309,10 @@ export default async function JourneyPage() {
 
         <div className="mt-[var(--gap)]">
           <JourneyDisciplineTrend
-            transactions={disciplineHistory.map((d) => ({
-              occurredAt: d.occurredAt.toISOString(),
-              points: d.points,
-            }))}
+            transactions={[
+              ...disciplineHistory.map((d) => ({ occurredAt: d.occurredAt.toISOString(), points: d.points })),
+              ...xpHistory.map((x) => ({ occurredAt: x.occurredAt.toISOString(), points: x.xp })),
+            ]}
             timezone={journey.journey.timezone}
             weekStartsOn={user.weekStartsOn}
             today={journey.today}
