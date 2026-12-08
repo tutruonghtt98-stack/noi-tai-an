@@ -856,13 +856,18 @@ model JourneyExpenseEntry {
 // Đánh dấu hoàn thành từng cam kết cá nhân nhịp WEEKLY (chọn lúc bắt đầu hành trình) theo từng tuần —
 // hiển thị/tick ở thẻ "Công việc cần làm" (tab Tuần); Weekly Challenge chỉ cho xác nhận khi đủ cam kết.
 model JourneyCommitmentCheck {
-  id          String      @id @default(cuid())
-  journeyId   String
-  weekNumber  Int
-  optionId    String
-  label       String
-  completedAt DateTime    @default(now())
-  journey     UserJourney @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  id              String      @id @default(cuid())
+  journeyId       String
+  weekNumber      Int
+  optionId        String
+  label           String
+  completedAt     DateTime    @default(now())
+  // Đếm số ngày trong tuần đã tick cho cam kết "mỗi tuần" này (hiện ở Thói quen hôm nay) — tự
+  // chuyển "hoàn thành" bên tab Tuần khi count >= mục tiêu (số đọc được từ nhãn, vd "4 buổi/tuần").
+  // lastCheckedDate chặn tick nhiều lần cùng 1 ngày.
+  count           Int         @default(0)
+  lastCheckedDate String?
+  journey         UserJourney @relation(fields: [journeyId], references: [id], onDelete: Cascade)
 
   @@unique([journeyId, weekNumber, optionId])
   @@index([journeyId, weekNumber])

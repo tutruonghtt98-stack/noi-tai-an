@@ -116,7 +116,7 @@ export function JourneyCommitmentForm({ onDone }: { onDone?: () => void }) {
   };
 
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-5 text-left">
       <p className="text-sm leading-6 text-ink-2">Bấm vào từng ô để chọn mục tiêu cam kết cho lĩnh vực đó — chọn được nhiều, bỏ qua lĩnh vực nào chưa muốn đặt mục tiêu ngay. Mục tiêu "mỗi ngày" tự thêm vào Thói quen hôm nay; "mỗi tuần"/"mỗi tháng" bắt buộc trong Weekly/Monthly Challenge.</p>
 
       <label className="field">

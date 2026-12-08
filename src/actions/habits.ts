@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { run, UserError } from "@/lib/action";
 import { limitsFor, PlanLimitError } from "@/lib/plan";
-import { addDays, isValidISO, toDbDate, todayISO, type ISODate } from "@/lib/dates";
+import { isValidISO, toDbDate, todayISO, type ISODate } from "@/lib/dates";
 
 const habitSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -95,7 +95,8 @@ export async function toggleHabit(habitId: string, date: ISODate) {
     const user = await requireUser();
     if (!isValidISO(date)) throw new UserError("VALIDATION");
     const today = todayISO(user.timezone);
-    if (date > today || date < addDays(today, -7)) throw new UserError("DATE_LOCKED");
+    // Chỉ cho tick đúng ngày hôm nay — chặn tick bù (ngày quá khứ) và tick trước (ngày tương lai).
+    if (date !== today) throw new UserError("DATE_LOCKED");
     const habit = await db.habit.findFirst({ where: { id: habitId, userId: user.id, archivedAt: null } });
     if (!habit) throw new UserError("NOT_FOUND");
 

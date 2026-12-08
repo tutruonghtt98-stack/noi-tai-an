@@ -39,7 +39,7 @@ import {
   updateJourneyPersonalMission,
   updateJourneyWakeTime,
   setJourneyRestDay,
-  toggleJourneyWeeklyCommitment,
+  checkInJourneyWeeklyCommitment,
 } from "@/actions/journey";
 import { createFinanceTransaction, deleteFinanceTransaction } from "@/actions/finance";
 import { AmountInput, CategoryCombobox, EXPENSE_CATEGORIES, EXPENSE_CATEGORY_ICONS } from "@/app/(app)/finance/finance-controls";
@@ -87,7 +87,7 @@ export function JourneyControls({
   levelReview: { answers: unknown; passed: boolean } | null;
   habits: HabitView[];
   today: ISODate;
-  weeklyCommitments: { optionId: string; label: string; done: boolean }[];
+  weeklyCommitments: { optionId: string; label: string; count: number; target: number; done: boolean; checkedToday: boolean }[];
 }) {
   const router = useRouter();
   const { t } = useI18n();
@@ -96,7 +96,6 @@ export function JourneyControls({
   const [expenseCategory, setExpenseCategory] = useState("");
   const savedAnswers = Array.isArray(levelReview?.answers) ? levelReview.answers.filter((answer): answer is string => typeof answer === "string") : [];
   const [reviewAnswers, setReviewAnswers] = useState<string[]>(savedAnswers);
-  const [coreTab, setCoreTab] = useState<"day" | "week">("day");
   const closed = dayStatus !== "IN_PROGRESS";
   const todayHabits = habits.filter((h) => h.stats.scheduledToday);
 
@@ -113,20 +112,12 @@ export function JourneyControls({
               <h2 id="core-missions" className="card-title truncate text-xl">Công việc cần làm</h2>
             </div>
           </div>
-          {coreTab === "day" && (
-            <span className="tabular shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-sm font-medium">
-              {workspaceTasks.length} {t.journey.workspaceTasksTodayLabel}
-            </span>
-          )}
+          <span className="tabular shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-sm font-medium">
+            {workspaceTasks.length} {t.journey.workspaceTasksTodayLabel}
+          </span>
         </div>
 
-        <div role="tablist" aria-label="Công việc cần làm" className="segmented mb-4">
-          <button type="button" role="tab" aria-selected={coreTab === "day"} aria-pressed={coreTab === "day"} onClick={() => setCoreTab("day")}>Ngày</button>
-          <button type="button" role="tab" aria-selected={coreTab === "week"} aria-pressed={coreTab === "week"} onClick={() => setCoreTab("week")}>Tuần</button>
-        </div>
-
-        {coreTab === "day" ? (
-          <div role="tabpanel">
+        <div>
             {workspaceTasks.length === 0 ? (
               <Empty icon={ListChecks} text={t.journey.emptyWorkspaceToday} />
             ) : (
@@ -177,37 +168,44 @@ export function JourneyControls({
                 })}
               </ul>
             )}
-            {todayHabits.length > 0 && (
+            {(todayHabits.length > 0 || weeklyCommitments.length > 0) && (
               <div className="mt-5 border-t border-line pt-4">
                 <p className="mb-2 text-xs font-semibold uppercase text-muted">Thói quen cam kết</p>
-                <HabitQuickList habits={todayHabits} today={today} />
+                <div className="space-y-2">
+                  {todayHabits.length > 0 && <HabitQuickList habits={todayHabits} today={today} />}
+                  {weeklyCommitments.length > 0 && (
+                    <ul className="space-y-2">
+                      {weeklyCommitments.map((item) => (
+                        <li key={item.optionId}>
+                          <button
+                            type="button"
+                            disabled={closed || pending}
+                            aria-pressed={item.checkedToday}
+                            aria-label={`${item.label} — ${item.checkedToday ? "Bỏ tick hôm nay" : "Tick hôm nay"}`}
+                            onClick={() => exec(() => checkInJourneyWeeklyCommitment(item.optionId), { onSuccess: refresh })}
+                            className={cn(
+                              "flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-2xl px-3 text-left transition-colors",
+                              item.done ? "bg-jade/15" : item.checkedToday ? "bg-surface-3" : "bg-surface-2 hover:bg-surface-3",
+                            )}
+                          >
+                            <span className={cn("icon-btn size-9 shrink-0", (item.done || item.checkedToday) && "bg-ink text-bg")}>
+                              <Check className="size-4" aria-hidden />
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className={cn("block truncate font-medium", item.done && "text-ink-2")}>{item.label}</span>
+                              <span className="tabular text-xs text-muted">
+                                {item.count}/{item.target} tuần này{item.done ? " · Đã hoàn thành" : ""}
+                              </span>
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
               </div>
             )}
-          </div>
-        ) : (
-          <div role="tabpanel">
-            {weeklyCommitments.length ? (
-              <ul className="grid gap-1.5">
-                {weeklyCommitments.map((item) => (
-                  <li key={item.optionId} className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      className={`icon-btn size-7 shrink-0 ${item.done ? "bg-ink text-bg" : ""}`}
-                      aria-label={item.done ? `Bỏ đánh dấu: ${item.label}` : `Đánh dấu hoàn thành: ${item.label}`}
-                      disabled={pending}
-                      onClick={() => exec(() => toggleJourneyWeeklyCommitment(item.optionId), { onSuccess: refresh })}
-                    >
-                      <Check className="size-3.5" aria-hidden />
-                    </button>
-                    <span className={`text-sm ${item.done ? "text-muted line-through" : ""}`}>{item.label}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted">Chưa chọn cam kết nào theo tuần.</p>
-            )}
-          </div>
-        )}
+        </div>
       </section>
 
       <PersonalMissionControls missions={personalMissions} disabled={closed} />

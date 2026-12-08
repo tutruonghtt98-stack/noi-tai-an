@@ -11,7 +11,14 @@ import { toDbDate, todayISO, timeInZone } from "@/lib/dates";
 import { getJourneyDashboard, hasJourneyActivityToday } from "@/lib/journey-queries";
 import { getJourneyLevelGate } from "@/lib/journey-calendar";
 import { syncJourneyAchievements } from "@/lib/journey-achievements";
-import { JOURNEY_GOAL_DOMAINS, findGoalOption, weeklyCommitmentOptions, monthlyCommitmentLabels, parseJourneyCommitments, getCommittedWakeTime } from "@/lib/journey-goal-domains";
+import {
+  JOURNEY_GOAL_DOMAINS,
+  findGoalOption,
+  weeklyCommitmentOptions,
+  monthlyCommitmentLabels,
+  parseJourneyCommitments,
+  getCommittedWakeTime,
+} from "@/lib/journey-goal-domains";
 import { limitsFor } from "@/lib/plan";
 
 const optionIds = z.array(z.string().min(1).max(60)).max(12).optional();
@@ -431,31 +438,37 @@ const reflectionSchema = z.object({
   improvement: z.string().trim().max(1000).default(""),
 });
 
-/** Tick/bỏ tick một cam kết cá nhân nhịp WEEKLY cho tuần hiện tại — hiển thị ở thẻ "Công việc cần làm"
- * (tab Tuần). Weekly Challenge chỉ cho xác nhận khi tất cả cam kết tuần đã được tick ở đây. */
-export async function toggleJourneyWeeklyCommitment(optionId: string) {
+/** Tick nhanh "hôm nay đã làm" cho một cam kết nhịp WEEKLY, hiện cùng Thói quen hôm nay — chỉ tính
+ * 1 lần/ngày (bấm lại trong cùng ngày sẽ bỏ tick ngày đó, không tick bù được ngày khác). Khi số
+ * ngày đã tick trong tuần đạt đủ mục tiêu (đọc từ nhãn, vd "4 buổi/tuần"), cam kết tự chuyển hoàn
+ * thành bên tab Tuần, không cần bấm thêm. */
+export async function checkInJourneyWeeklyCommitment(optionId: string) {
   return run(async () => {
     const user = await requireUser();
     const id = z.string().min(1).max(60).parse(optionId);
     const dashboard = await getJourneyDashboard(user);
-    if (!dashboard?.level) throw new UserError("JOURNEY_NOT_ACTIVE");
+    if (!dashboard?.level || !dashboard.dayRecord || dashboard.dayRecord.status !== "IN_PROGRESS") throw new UserError("JOURNEY_NOT_ACTIVE");
 
     const option = weeklyCommitmentOptions(dashboard.journey.commitments).find((g) => g.optionId === id);
     if (!option) throw new UserError("VALIDATION");
 
+    const today = dashboard.today;
     const existing = await db.journeyCommitmentCheck.findUnique({
       where: { journeyId_weekNumber_optionId: { journeyId: dashboard.journey.id, weekNumber: dashboard.weekNumber, optionId: id } },
     });
-    if (existing) {
-      await db.journeyCommitmentCheck.delete({ where: { id: existing.id } });
+    const checkedToday = existing?.lastCheckedDate === today;
+    if (checkedToday) {
+      await db.journeyCommitmentCheck.update({ where: { id: existing!.id }, data: { count: Math.max(0, existing!.count - 1), lastCheckedDate: null } });
+    } else if (existing) {
+      await db.journeyCommitmentCheck.update({ where: { id: existing.id }, data: { count: existing.count + 1, lastCheckedDate: today } });
     } else {
       await db.journeyCommitmentCheck.create({
-        data: { journeyId: dashboard.journey.id, weekNumber: dashboard.weekNumber, optionId: id, label: option.label },
+        data: { journeyId: dashboard.journey.id, weekNumber: dashboard.weekNumber, optionId: id, label: option.label, count: 1, lastCheckedDate: today },
       });
     }
 
     revalidatePath("/journey");
-    return !existing;
+    return !checkedToday;
   });
 }
 

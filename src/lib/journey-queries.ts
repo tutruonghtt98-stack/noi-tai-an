@@ -6,6 +6,7 @@ import { getJourneyCalendarTransition, getJourneyLevelGate, getJourneyWeekNumber
 import { calculateJourneyDailyScore } from "@/lib/journey-scoring";
 import { syncJourneyAchievements } from "@/lib/journey-achievements";
 import { getUserTeamIds } from "@/lib/department-queries";
+import { parseWeeklyTarget, weeklyCommitmentOptions } from "@/lib/journey-goal-domains";
 import type { CurrentUser } from "@/lib/session";
 
 export async function getJourneyDashboard(user: CurrentUser) {
@@ -111,7 +112,7 @@ export async function getJourneyDashboard(user: CurrentUser) {
   if (journey.status === "COMPLETED") {
     await syncJourneyAchievements(user.id);
     const achievements = await db.journeyAchievement.findMany({ where: { journeyId: journey.id }, include: { definition: true }, orderBy: { awardedAt: "asc" } });
-      return { journey, today, level: null, dayRecord: null, dailyChallenge: null, weeklyChallenge: null, monthlyChallenge: null, levelReview: null, achievements, habits: [], workspaceTasks: [], dailyScore: 0, weekNumber: 0, completedWeeklyOptionIds: [] };
+      return { journey, today, level: null, dayRecord: null, dailyChallenge: null, weeklyChallenge: null, monthlyChallenge: null, levelReview: null, achievements, habits: [], workspaceTasks: [], dailyScore: 0, weekNumber: 0, weeklyCommitmentProgress: [] };
   }
   const dayNumber = Math.min(journey.currentDay, journey.program.durationDays);
   const [level, dailyChallenge] = await Promise.all([
@@ -123,7 +124,7 @@ export async function getJourneyDashboard(user: CurrentUser) {
     }),
   ]);
 
-  if (!level) return { journey, today, level: null, dayRecord: null, dailyChallenge: null, weeklyChallenge: null, monthlyChallenge: null, levelReview: null, achievements: [], habits: [], workspaceTasks: [], dailyScore: 0, weekNumber: 0, completedWeeklyOptionIds: [] };
+  if (!level) return { journey, today, level: null, dayRecord: null, dailyChallenge: null, weeklyChallenge: null, monthlyChallenge: null, levelReview: null, achievements: [], habits: [], workspaceTasks: [], dailyScore: 0, weekNumber: 0, weeklyCommitmentProgress: [] };
 
   const weekNumber = getJourneyWeekNumber(level.number, level.startDay, dayNumber);
   // Thẻ Workspace "của mình" không chỉ là thẻ được gán trực tiếp (assignees) — còn gồm thẻ trên
@@ -186,7 +187,7 @@ export async function getJourneyDashboard(user: CurrentUser) {
     }),
     db.journeyCommitmentCheck.findMany({
       where: { journeyId: journey.id, weekNumber },
-      select: { optionId: true },
+      select: { optionId: true, count: true, lastCheckedDate: true },
     }),
   ]);
 
@@ -251,7 +252,19 @@ export async function getJourneyDashboard(user: CurrentUser) {
       boardName: card.list.board.name,
     })),
     dailyScore,
-    completedWeeklyOptionIds: commitmentChecks.map((c) => c.optionId),
+    weeklyCommitmentProgress: weeklyCommitmentOptions(journey.commitments).map((option) => {
+      const check = commitmentChecks.find((c) => c.optionId === option.optionId);
+      const target = parseWeeklyTarget(option.label);
+      const count = check?.count ?? 0;
+      return {
+        optionId: option.optionId,
+        label: option.label,
+        count,
+        target,
+        done: count >= target,
+        checkedToday: check?.lastCheckedDate === today,
+      };
+    }),
   };
 }
 

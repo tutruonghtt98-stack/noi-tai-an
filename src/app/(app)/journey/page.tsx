@@ -19,10 +19,7 @@ import { CountUp } from "@/components/ui/count-up";
 import { SplitChars } from "@/components/ui/split-chars";
 import { Empty } from "@/components/ui/empty";
 import { StaggerReveal } from "@/components/ui/stagger-reveal";
-import {
-  weeklyCommitmentOptions,
-  getCommittedWakeTime,
-} from "@/lib/journey-goal-domains";
+import { getCommittedWakeTime } from "@/lib/journey-goal-domains";
 import { JourneyMidnightRefresh } from "./midnight-refresh";
 import { JourneyDisciplineTrend } from "./journey-discipline-trend";
 import { getI18n } from "@/lib/i18n";
@@ -352,12 +349,7 @@ export default async function JourneyPage() {
               levelReview={journey.levelReview}
               habits={journey.habits}
               today={journey.today}
-              weeklyCommitments={weeklyCommitmentOptions(
-                journey.journey.commitments,
-              ).map((g) => ({
-                ...g,
-                done: journey.completedWeeklyOptionIds.includes(g.optionId),
-              }))}
+              weeklyCommitments={journey.weeklyCommitmentProgress}
             />
           </div>
         </StaggerReveal>

@@ -35,7 +35,7 @@ export function Modal({
       aria-labelledby="modal-title"
     >
       {open && (
-        <div className="p-6 sm:p-7">
+        <div className="p-6 text-left sm:p-7">
           <div className="mb-5 flex items-start justify-between gap-4">
             <h2 id="modal-title" className="text-xl font-semibold">
               {title}

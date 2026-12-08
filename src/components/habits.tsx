@@ -220,6 +220,7 @@ function DayDot({ habit, date, today }: { habit: HabitView; date: ISODate; today
   const done = count >= habit.targetPerDay;
   const scheduled = isScheduled(habit, date);
   const partial = count > 0 && !done;
+  const isToday = date === today;
   const label = `${t.habits.weekdaysLong[dayOfWeek(date)]} ${date.slice(8)}/${date.slice(5, 7)}`;
   return (
     <li className="flex flex-col items-center gap-1">
@@ -228,13 +229,16 @@ function DayDot({ habit, date, today }: { habit: HabitView; date: ISODate; today
         type="button"
         role="checkbox"
         aria-checked={done}
-        aria-label={`${habit.name} — ${label}${scheduled ? "" : ` (${t.habits.notToday})`}`}
+        aria-disabled={!isToday}
+        aria-label={`${habit.name} — ${label}${!isToday ? ` (${t.habits.pastDayLocked})` : scheduled ? "" : ` (${t.habits.notToday})`}`}
         lang={locale}
-        onClick={toggle}
+        onClick={isToday ? toggle : undefined}
         className={cn(
-          "tabular grid aspect-square w-full max-w-11 cursor-pointer place-items-center rounded-full text-sm font-medium transition-[background-color,transform] active:scale-90",
-          !done && !partial && (scheduled ? "bg-surface-2 text-ink-2 hover:bg-surface-3" : "border border-dashed border-line text-muted"),
-          date === today && !done && "ring-2 ring-ink/70 ring-offset-2 ring-offset-surface",
+          "tabular grid aspect-square w-full max-w-11 place-items-center rounded-full text-sm font-medium transition-[background-color,transform]",
+          isToday ? "cursor-pointer active:scale-90" : "cursor-not-allowed",
+          !done && !partial && (scheduled ? "bg-surface-2 text-ink-2" : "border border-dashed border-line text-muted"),
+          !done && !partial && scheduled && isToday && "hover:bg-surface-3",
+          isToday && !done && "ring-2 ring-ink/70 ring-offset-2 ring-offset-surface",
         )}
         style={
           done

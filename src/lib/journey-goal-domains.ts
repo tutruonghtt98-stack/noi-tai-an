@@ -173,6 +173,14 @@ export function weeklyCommitmentOptions(commitments: unknown): { optionId: strin
     .map((g) => ({ optionId: g.optionId, label: g.label }));
 }
 
+/** Số lần/tuần cần đạt cho một cam kết "mỗi tuần", đọc từ chính nhãn (vd "4" trong "Tập thể dục 4
+ * buổi/tuần"). Nhãn không ghi rõ số lần (vd "Kiểm tra tài khoản tài chính/tuần") thì chỉ cần tick
+ * 1 lần trong tuần là coi như hoàn thành. */
+export function parseWeeklyTarget(label: string): number {
+  const match = label.match(/(\d+)\s*(?:buổi|lần)\s*\/\s*tuần/i);
+  return match ? Math.max(1, parseInt(match[1]!, 10)) : 1;
+}
+
 /** Giờ thức dậy cố định đã chọn lúc bắt đầu hành trình (vd. "06:30"), hiển thị lại trong "Công việc cần làm". */
 export function getCommittedWakeTime(commitments: unknown): string | undefined {
   return parseJourneyCommitments(commitments)?.wakeTime;
