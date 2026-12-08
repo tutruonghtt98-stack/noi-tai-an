@@ -410,6 +410,9 @@ h1, h2, h3 {
   }
   .input {
     width: 100%;
+    /* Không có min-width: 0, nội dung co giãn tối thiểu của input (vd type="date" trên mobile) có
+       thể ép rộng hơn 100% khi input là grid/flex item (vd bên trong .field) — xem .field ở trên. */
+    min-width: 0;
     min-height: 2.75rem;
     padding: 0.625rem 1rem;
     border-radius: 0.875rem;
