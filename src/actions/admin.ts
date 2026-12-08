@@ -1,12 +1,12 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { run, UserError } from "@/lib/action";
 import { markOrderPaid } from "@/lib/payments/orders";
 import { updateProPrices } from "@/lib/pricing";
-import { updateSupportUrl } from "@/lib/app-settings";
+import { updateSupportUrl, SUPPORT_URL_CACHE_TAG } from "@/lib/app-settings";
 
 /** Cấp/đổi gói thủ công (tặng, xử lý khiếu nại, đối soát). months = 0 → về FREE. */
 export async function adminSetPlan(userId: string, plan: "FREE" | "PRO" | "TEAM", months: number) {
@@ -72,6 +72,7 @@ export async function adminUpdateSupportUrl(url: string) {
     const schema = z.string().trim().url().max(500);
     const d = schema.parse(url);
     await updateSupportUrl(d);
+    updateTag(SUPPORT_URL_CACHE_TAG);
     revalidatePath("/", "layout");
     revalidatePath("/admin/settings");
   });
