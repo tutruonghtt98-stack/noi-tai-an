@@ -9,6 +9,7 @@ import { requireUser } from "@/lib/session";
 import { run, UserError } from "@/lib/action";
 import { limitsFor, PlanLimitError } from "@/lib/plan";
 import { isValidISO, toDbDate, todayISO, type ISODate } from "@/lib/dates";
+import { HABIT_COMPLETION_XP } from "@/lib/journey-scoring";
 
 const habitSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -103,12 +104,27 @@ export async function toggleHabit(habitId: string, date: ISODate) {
     const key = { habitId_date: { habitId, date: toDbDate(date) } };
     const existing = await db.habitLog.findUnique({ where: key });
     const next = (existing?.count ?? 0) + 1;
+    const wasDone = (existing?.count ?? 0) >= habit.targetPerDay;
+    const xpKey = `habit:${habitId}:${date}`;
     if (next > habit.targetPerDay) {
       await db.habitLog.delete({ where: key });
     } else if (existing) {
       await db.habitLog.update({ where: key, data: { count: next } });
     } else {
       await db.habitLog.create({ data: { habitId, userId: user.id, date: toDbDate(date), count: 1 } });
+    }
+    const nowDone = next === habit.targetPerDay;
+    if (nowDone && !wasDone) {
+      const journey = await db.userJourney.findFirst({ where: { userId: user.id, status: "ACTIVE" }, select: { id: true } });
+      if (journey) {
+        await db.journeyXPTransaction.upsert({
+          where: { idempotencyKey: xpKey },
+          update: {},
+          create: { userId: user.id, journeyId: journey.id, eventType: "HABIT_COMPLETED", xp: HABIT_COMPLETION_XP, reason: habit.name, idempotencyKey: xpKey },
+        });
+      }
+    } else if (!nowDone && wasDone) {
+      await db.journeyXPTransaction.deleteMany({ where: { idempotencyKey: xpKey } });
     }
     touch();
     after(async () => {

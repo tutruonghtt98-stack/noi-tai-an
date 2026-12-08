@@ -34,6 +34,10 @@ export const DEFAULT_WORKSPACE_SCORE_RULES: WorkspaceScoreRules = {
   maxOverduePenalty: null,
 };
 
+/** Điểm kinh nghiệm thưởng mỗi lần một thói quen/cam kết tuần đạt đủ mục tiêu trong ngày — nhỏ vì
+ * đây là hành động lặp lại nhiều lần/ngày, khác với thử thách/nhiệm vụ (thưởng lớn hơn, ít hơn). */
+export const HABIT_COMPLETION_XP = 2;
+
 export const DEFAULT_DAILY_SCORE_WEIGHTS = {
   missions: 60,
   habits: 20,

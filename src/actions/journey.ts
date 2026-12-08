@@ -19,6 +19,7 @@ import {
   parseJourneyCommitments,
   getCommittedWakeTime,
 } from "@/lib/journey-goal-domains";
+import { HABIT_COMPLETION_XP } from "@/lib/journey-scoring";
 import { limitsFor } from "@/lib/plan";
 
 const optionIds = z.array(z.string().min(1).max(60)).max(12).optional();
@@ -457,13 +458,25 @@ export async function checkInJourneyWeeklyCommitment(optionId: string) {
       where: { journeyId_weekNumber_optionId: { journeyId: dashboard.journey.id, weekNumber: dashboard.weekNumber, optionId: id } },
     });
     const checkedToday = existing?.lastCheckedDate === today;
+    const xpKey = `commitment:${dashboard.journey.id}:${id}:${today}`;
     if (checkedToday) {
       await db.journeyCommitmentCheck.update({ where: { id: existing!.id }, data: { count: Math.max(0, existing!.count - 1), lastCheckedDate: null } });
+      await db.journeyXPTransaction.deleteMany({ where: { idempotencyKey: xpKey } });
     } else if (existing) {
       await db.journeyCommitmentCheck.update({ where: { id: existing.id }, data: { count: existing.count + 1, lastCheckedDate: today } });
+      await db.journeyXPTransaction.upsert({
+        where: { idempotencyKey: xpKey },
+        update: {},
+        create: { userId: user.id, journeyId: dashboard.journey.id, eventType: "HABIT_COMPLETED", xp: HABIT_COMPLETION_XP, reason: option.label, idempotencyKey: xpKey },
+      });
     } else {
       await db.journeyCommitmentCheck.create({
         data: { journeyId: dashboard.journey.id, weekNumber: dashboard.weekNumber, optionId: id, label: option.label, count: 1, lastCheckedDate: today },
+      });
+      await db.journeyXPTransaction.upsert({
+        where: { idempotencyKey: xpKey },
+        update: {},
+        create: { userId: user.id, journeyId: dashboard.journey.id, eventType: "HABIT_COMPLETED", xp: HABIT_COMPLETION_XP, reason: option.label, idempotencyKey: xpKey },
       });
     }
 
