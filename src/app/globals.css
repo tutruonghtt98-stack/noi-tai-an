@@ -415,6 +415,13 @@ h1, h2, h3 {
   .field-date {
     overflow: hidden;
   }
+  /* Safari/iOS vẽ control type="date"/"datetime-local" bằng giao diện gốc của hệ điều hành, bỏ qua
+     border-radius của .input (góc vuông dù CSS đặt bo tròn) — tắt appearance gốc để CSS áp được. */
+  .field-date .input {
+    -webkit-appearance: none;
+    appearance: none;
+    border-radius: 0.875rem;
+  }
   .label {
     font-size: 0.875rem;
     font-weight: 500;
