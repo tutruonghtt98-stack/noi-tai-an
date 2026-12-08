@@ -404,8 +404,16 @@ h1, h2, h3 {
     display: grid;
     gap: 0.375rem;
     /* Không có min-width: 0, một input nội dung co giãn tối thiểu lớn (vd type="date" trên mobile)
-       có thể ép cả cột grid cha rộng ra ngoài khung, làm ô này trông dài hơn các ô khác cùng hàng. */
+       có thể ép cả cột grid cha rộng ra ngoài khung, làm ô này trông dài hơn các ô khác cùng hàng.
+       KHÔNG thêm overflow: hidden ở đây dù input type="date" cần — một số .field khác (CategoryCombobox,
+       AssigneePicker...) có danh sách sổ xuống định vị absolute phải tràn ra ngoài field, overflow:
+       hidden ở field cha sẽ cắt mất danh sách đó. Xem class field-date riêng cho ô ngày. */
     min-width: 0;
+  }
+  /* Riêng field bọc input type="date" — không có dropdown nào cần tràn ra ngoài, nên an toàn để
+     overflow: hidden chặn hẳn việc control ngày gốc (replaced element) tự vẽ rộng hơn field. */
+  .field-date {
+    overflow: hidden;
   }
   .label {
     font-size: 0.875rem;

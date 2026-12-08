@@ -1011,7 +1011,7 @@ function SavingsSection({
           <span className="label">{t.finance.savingsGoalTargetLabel}</span>
           <AmountInput value={newTarget} onChange={setNewTarget} />
         </label>
-        <label className="field">
+        <label className="field field-date">
           <span className="label">{t.finance.savingsGoalTargetDateLabel}</span>
           <input className="input" type="date" value={newTargetDate} onChange={(event) => setNewTargetDate(event.target.value)} />
         </label>
@@ -1146,7 +1146,7 @@ function TransactionQuickAddForm({ type, today }: { type: "INCOME" | "EXPENSE"; 
           <span className="label">{t.finance.accountLabel}</span>
           <input className="input" value={accountName} onChange={(event) => setAccountName(event.target.value)} maxLength={60} />
         </label>
-        <label className="field">
+        <label className="field field-date">
           <span className="label">{t.finance.dateLabel}</span>
           <input className="input" type="date" value={occurredAt} onChange={(event) => setOccurredAt(event.target.value)} />
         </label>
@@ -1307,7 +1307,7 @@ function RecurringSection({
             <option value="WEEKLY">{t.finance.cycleWeekly}</option>
           </select>
         </label>
-        <label className="field">
+        <label className="field field-date">
           <span className="label">{t.finance.startDateLabel}</span>
           <input className="input" type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} />
         </label>

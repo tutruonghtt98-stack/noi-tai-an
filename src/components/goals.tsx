@@ -273,7 +273,7 @@ export function GoalForm({
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="field">
+          <label className="field field-date">
             <span className="label">
               {t.goals.fields.due} <span className="font-normal text-muted">({t.common.optional})</span>
             </span>

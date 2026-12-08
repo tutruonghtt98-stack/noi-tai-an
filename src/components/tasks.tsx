@@ -208,7 +208,7 @@ function TaskModal({
           <input className="input" required maxLength={200} autoFocus value={f.title} placeholder={t.taskModal.namePh} onChange={(e) => set("title", e.target.value)} />
         </label>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <label className="field">
+          <label className="field field-date">
             <span className="label">{t.taskModal.date}</span>
             <input type="date" className="input" required value={f.date} onChange={(e) => set("date", e.target.value)} />
           </label>

@@ -91,7 +91,7 @@ export function AddCardButton({
               <span className="mt-1 block text-xs text-muted">{w.cardTeamHint}</span>
             </label>
           )}
-          <label className="field">
+          <label className="field field-date">
             <span className="label">{w.cardDue}</span>
             <input className="input" type="datetime-local" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
           </label>

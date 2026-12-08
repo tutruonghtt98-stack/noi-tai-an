@@ -206,7 +206,7 @@ export function BoardHeaderCard({
             <span className="label">{w.boardDesc}</span>
             <input className="input" value={description} onChange={(e) => setDescription(e.target.value)} placeholder={w.boardDescPh} maxLength={200} />
           </label>
-          <label className="field">
+          <label className="field field-date">
             <span className="label">{w.boardDue}</span>
             <input className="input" type="datetime-local" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
           </label>

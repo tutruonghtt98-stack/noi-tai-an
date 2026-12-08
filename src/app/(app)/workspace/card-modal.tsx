@@ -306,11 +306,11 @@ export function CardModal({
                 <Calendar className="size-3.5" aria-hidden /> {w.timelineTitle}
               </p>
               <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-                <label className="field min-w-0">
+                <label className="field field-date min-w-0">
                   <span className="label">{w.startDateLabel}</span>
                   <input className="input w-full min-w-0" type="datetime-local" value={startDate} onChange={(e) => setStartDate(e.target.value)} disabled={locked} />
                 </label>
-                <label className="field min-w-0">
+                <label className="field field-date min-w-0">
                   <span className="label">{w.cardDue}</span>
                   <input className="input w-full min-w-0" type="datetime-local" value={dueDate} onChange={(e) => setDueDate(e.target.value)} disabled={locked} />
                 </label>

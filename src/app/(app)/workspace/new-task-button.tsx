@@ -126,7 +126,7 @@ export function NewTaskButton({
             </div>
           </div>
           <div className="rounded-xl border border-line p-4">
-            <label className="field">
+            <label className="field field-date">
               <span className="label inline-flex items-center gap-1.5"><Calendar className="size-3.5" aria-hidden /> {w.cardDue}</span>
               <input className="input" type="datetime-local" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
             </label>
