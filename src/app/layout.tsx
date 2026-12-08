@@ -14,12 +14,32 @@ const font = Be_Vietnam_Pro({
   display: "swap",
 });
 
+const SITE_URL = "https://noitaian.com";
+const SITE_TITLE = "Nội Tại Ẩn — Kỷ luật từ bên trong";
+const SITE_DESCRIPTION =
+  "Nền tảng kỷ luật cá nhân: mục tiêu năm–quý–tháng, theo dõi thói quen, Top 5 ưu tiên mỗi ngày và phiên tập trung sâu.";
+
 export const metadata: Metadata = {
-  title: { default: "Nội Tại Ẩn — Kỷ luật từ bên trong", template: "%s · Nội Tại Ẩn" },
-  description:
-    "Nền tảng kỷ luật cá nhân: mục tiêu năm–quý–tháng, theo dõi thói quen, Top 5 ưu tiên mỗi ngày và phiên tập trung sâu.",
+  // Bắt buộc để Next ghép URL tuyệt đối cho ảnh og:image/twitter:image (file opengraph-image.tsx,
+  // twitter-image.tsx) — thiếu nó, Facebook/Threads/X không lấy được ảnh xem trước khi chia sẻ link.
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_TITLE, template: "%s · Nội Tại Ẩn" },
+  description: SITE_DESCRIPTION,
   applicationName: "Nội Tại Ẩn",
   icons: { icon: "/icon.svg" },
+  openGraph: {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    siteName: "Nội Tại Ẩn",
+    locale: "vi_VN",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export const viewport: Viewport = {
