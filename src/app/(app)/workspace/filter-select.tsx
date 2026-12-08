@@ -55,7 +55,7 @@ export function FilterSelect({
       </button>
       <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
       {open && (
-        <ul role="listbox" className="rise absolute z-20 mt-1.5 max-h-72 w-full min-w-max overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 shadow-pop">
+        <ul role="listbox" className="rise absolute z-50 mt-1.5 max-h-72 w-full min-w-max overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 shadow-pop">
           <li>
             <button
               type="button"

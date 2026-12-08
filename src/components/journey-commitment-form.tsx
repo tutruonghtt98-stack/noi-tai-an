@@ -66,7 +66,7 @@ function GoalDomainPicker({
         )}
       </button>
       {open && (
-        <ul role="listbox" aria-multiselectable className="rise absolute z-20 mt-1.5 max-h-72 w-full overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 shadow-pop">
+        <ul role="listbox" aria-multiselectable className="rise absolute z-50 mt-1.5 max-h-72 w-full overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 shadow-pop">
           {domain.options.map((option) => {
             const checked = selected.includes(option.id);
             return (

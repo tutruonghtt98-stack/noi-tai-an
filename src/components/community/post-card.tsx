@@ -79,7 +79,7 @@ export function PostCard({ post, isAdmin, onRemoved }: { post: PostView; isAdmin
             <MoreHorizontal className="size-5" aria-hidden />
           </button>
           {menu && (
-            <div role="menu" className="absolute right-0 top-11 z-20 w-56 rounded-2xl border border-line bg-surface p-1.5 shadow-pop" onMouseLeave={() => setMenu(false)}>
+            <div role="menu" className="absolute right-0 top-11 z-50 w-56 rounded-2xl border border-line bg-surface p-1.5 shadow-pop" onMouseLeave={() => setMenu(false)}>
               {!post.mine && (
                 <button role="menuitem" type="button" className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-sm hover:bg-surface-2" onClick={() => (setMenu(false), setReporting(true))}>
                   <Flag className="size-4" aria-hidden /> {t.community.report}

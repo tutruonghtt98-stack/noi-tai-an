@@ -60,7 +60,7 @@ export function AssigneePicker({
         maxLength={160}
       />
       {open && filtered.length > 0 && (
-        <ul role="listbox" className="rise absolute z-20 mt-1.5 max-h-60 w-full overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 shadow-pop">
+        <ul role="listbox" className="rise absolute z-50 mt-1.5 max-h-60 w-full overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 shadow-pop">
           {filtered.map((m) => (
             <li key={m.id}>
               <button
@@ -239,7 +239,7 @@ export function AssigneesPicker({
         </p>
       )}
       {open && filtered.length > 0 && (
-        <ul role="listbox" className="rise absolute z-20 mt-1.5 max-h-60 w-full overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 shadow-pop">
+        <ul role="listbox" className="rise absolute z-50 mt-1.5 max-h-60 w-full overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 shadow-pop">
           {filtered.map((m) => {
             const selected = value.some((v) => v.toLowerCase() === (m.email ?? "").toLowerCase());
             return (

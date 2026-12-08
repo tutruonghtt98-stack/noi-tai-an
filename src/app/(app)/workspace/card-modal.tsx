@@ -568,7 +568,7 @@ export function PrioritySelect({
         <ChevronDown className="size-4 shrink-0 text-muted" aria-hidden />
       </button>
       {open && (
-        <ul role="listbox" className="rise absolute z-20 mt-1.5 w-full overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-pop">
+        <ul role="listbox" className="rise absolute z-50 mt-1.5 w-full overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-pop">
           {options.map((p) => {
             const OptIcon = PRIORITY_ICON[p];
             const selected = p === value;
@@ -640,7 +640,7 @@ function ColumnSelect({
         <ChevronDown className="size-4 shrink-0 text-muted" aria-hidden />
       </button>
       {open && (
-        <ul role="listbox" className="rise absolute z-20 mt-1.5 w-full overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-pop">
+        <ul role="listbox" className="rise absolute z-50 mt-1.5 w-full overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-pop">
           {lists.map((l) => {
             const Icon = STATUS_ICON[l.rawName] || Columns3;
             const textClass = STATUS_TEXT_CLASS[l.rawName] || "";

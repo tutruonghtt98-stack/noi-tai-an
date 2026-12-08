@@ -257,7 +257,7 @@ export function CategoryCombobox({
       />
       <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
       {open && (
-        <div role={adding ? undefined : "listbox"} className="rise absolute z-20 mt-1.5 w-full overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-pop">
+        <div role={adding ? undefined : "listbox"} className="rise absolute z-50 mt-1.5 w-full overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-pop">
           {adding ? (
             <div className="grid gap-2 p-1">
               <input
