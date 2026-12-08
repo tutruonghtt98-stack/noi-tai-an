@@ -20,8 +20,10 @@ function formatBucketLabel(
   unit: "day" | "week" | "month",
 ): string {
   if (unit === "month") {
+    // Viết tắt "T{n}" thay vì "Tháng {n}" — đủ ngắn để không bị chồng chữ khi hiện đủ 12 cột trên
+    // màn hình hẹp (mobile).
     const [, month] = label.split("-");
-    return `Tháng ${Number(month)}`;
+    return `T${Number(month)}`;
   }
   const [, month, day] = label.split("-");
   return `${day}/${month}`;

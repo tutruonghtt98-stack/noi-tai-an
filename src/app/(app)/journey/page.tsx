@@ -319,14 +319,14 @@ export default async function JourneyPage() {
          Trích dẫn/Thành tích) -> Khép lại ngày ở cuối cùng. Trên xl (2 cột), 3 khối này được ghim lại
          đúng vị trí gốc bằng col-start/row-start: cột chính có Công việc cần làm (hàng 1) rồi Khép lại
          ngày (hàng 2), cột phụ nằm bên phải trải dài cả 2 hàng. */}
-      <div className="mt-[var(--gap)] grid gap-[var(--gap)] xl:grid-cols-[minmax(0,1fr)_20rem] xl:grid-rows-[auto_auto]">
+      <div className="mt-[var(--gap)] grid min-w-0 gap-[var(--gap)] xl:grid-cols-[minmax(0,1fr)_20rem] xl:grid-rows-[auto_auto]">
         <StaggerReveal
           asChild={false}
           slide={{ direction: "up", offset: 16 }}
           holdDelay={60}
-          className="order-1 xl:order-none xl:col-start-1 xl:row-start-1"
+          className="order-1 min-w-0 xl:order-none xl:col-start-1 xl:row-start-1"
         >
-          <div className="grid gap-[var(--gap)]">
+          <div className="grid min-w-0 gap-[var(--gap)]">
             <JourneyControls
               workspaceTasks={journey.workspaceTasks}
               personalMissions={journey.personalMissions}
@@ -357,7 +357,7 @@ export default async function JourneyPage() {
         <StaggerReveal
           slide={{ direction: "up", offset: 16 }}
           holdDelay={60}
-          className="order-2 xl:order-none xl:col-start-2 xl:row-start-1 xl:row-span-2"
+          className="order-2 min-w-0 xl:order-none xl:col-start-2 xl:row-start-1 xl:row-span-2"
         >
           <aside className="grid grid-cols-1 content-start gap-[var(--gap)]">
             <section className="card" aria-labelledby="weekly-challenge">
@@ -421,7 +421,7 @@ export default async function JourneyPage() {
           </aside>
         </StaggerReveal>
 
-        <div className="order-3 xl:order-none xl:col-start-1 xl:row-start-2">
+        <div className="order-3 min-w-0 xl:order-none xl:col-start-1 xl:row-start-2">
           <JourneyReflectionCard
             dayScore={journey.dailyScore}
             reflection={journey.dayRecord.reflection}

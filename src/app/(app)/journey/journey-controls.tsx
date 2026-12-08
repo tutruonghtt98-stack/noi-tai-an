@@ -102,7 +102,7 @@ export function JourneyControls({
   const refresh = () => router.refresh();
 
   return (
-    <div className="grid gap-[var(--gap)]">
+    <div className="grid min-w-0 gap-[var(--gap)]">
       <section className="card" aria-labelledby="core-missions">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-x-3 gap-y-2 border-b border-line pb-4">
           <div className="flex min-w-0 items-center gap-3">

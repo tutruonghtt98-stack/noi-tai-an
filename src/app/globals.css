@@ -192,6 +192,10 @@ h1, h2, h3 {
 @layer components {
   .card {
     position: relative;
+    /* Một số bản Safari/WebKit không tự co nội dung bên trong .card về đúng track grid/flex cha dù
+       mọi phần tử con bên trong đã có min-width: 0 — đặt luôn ở đây để chặn từ gốc, vì .card luôn là
+       1 item trong grid/flex cha ở khắp nơi trong app. */
+    min-width: 0;
     background: var(--surface);
     border-radius: var(--radius-card);
     padding: var(--pad);
@@ -411,8 +415,12 @@ h1, h2, h3 {
   .input {
     width: 100%;
     /* Không có min-width: 0, nội dung co giãn tối thiểu của input (vd type="date" trên mobile) có
-       thể ép rộng hơn 100% khi input là grid/flex item (vd bên trong .field) — xem .field ở trên. */
+       thể ép rộng hơn 100% khi input là grid/flex item (vd bên trong .field) — xem .field ở trên.
+       overflow: hidden thêm một lớp chặn nữa riêng cho Safari/iOS: control type="date" gốc ở đó tự
+       vẽ chuỗi ngày đầy đủ theo định dạng máy ("ngày 8 thg 12, 2026") và có thể bỏ qua min-width
+       của chính input, ép khung input rộng ra theo nội dung thay vì co theo CSS. */
     min-width: 0;
+    overflow: hidden;
     min-height: 2.75rem;
     padding: 0.625rem 1rem;
     border-radius: 0.875rem;
