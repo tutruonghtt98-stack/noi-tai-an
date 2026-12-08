@@ -597,6 +597,10 @@ dialog.modal {
   margin: auto;
   width: min(36rem, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
+  /* Không set overflow thì nội dung dài hơn max-height (ví dụ form có dropdown danh mục mở ra)
+     sẽ tràn ra ngoài mà không cuộn được — phần cuối (ô "Thêm danh mục mới") bị đẩy khuất, không
+     bấm vào được. */
+  overflow-y: auto;
   border-radius: 1.75rem;
   background: var(--surface);
   color: var(--ink);
