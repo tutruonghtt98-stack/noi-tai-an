@@ -478,6 +478,8 @@ const en: Dict = {
     trialBannerTitle: "You're on a free trial — {n} days left",
     trialBannerSubtitle: "Explore every feature to start your change today.",
     trialBannerCta: "Upgrade now",
+    upgradeBannerTitle: "Upgrade to Pro to unlock every feature",
+    upgradeBannerSubtitle: "You're on the free plan — upgrade to keep going on your journey.",
     monthly: "Monthly",
     yearly: "Yearly",
     save: "Save {n}%",

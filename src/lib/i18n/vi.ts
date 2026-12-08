@@ -476,6 +476,8 @@ const vi = {
     trialBannerTitle: "Bạn đang dùng thử {n} ngày miễn phí",
     trialBannerSubtitle: "Khám phá đầy đủ tính năng để bắt đầu hành trình thay đổi của bạn.",
     trialBannerCta: "Nâng cấp ngay",
+    upgradeBannerTitle: "Nâng cấp lên Pro để mở khoá toàn bộ tính năng",
+    upgradeBannerSubtitle: "Bạn đang dùng gói miễn phí — nâng cấp để tiếp tục hành trình thay đổi của bạn.",
     monthly: "Theo tháng",
     yearly: "Theo năm",
     save: "Tiết kiệm {n}%",
