@@ -8,7 +8,7 @@ import { HabitCard, NewHabitButton } from "@/components/habits";
 import { PageHeader } from "@/components/page-header";
 import { Empty } from "@/components/ui/empty";
 import { ProgressRing } from "@/components/ui/progress-ring";
-import { GuestTeaser } from "@/components/guest-teaser";
+import { demoUser, demoHabits, demoGoalOptions } from "@/lib/demo";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -18,11 +18,13 @@ export const instant = false;
 export const metadata: Metadata = { title: "Thói quen" };
 
 export default async function HabitsPage() {
-  const user = await getOptionalUser();
+  const authedUser = await getOptionalUser();
   const { t } = await getI18n();
-  if (!user) return <GuestTeaser t={t} />;
+  const user = authedUser ?? demoUser();
   const today = todayISO(user.timezone);
-  const [habits, goals] = await Promise.all([getHabitsWithStats(user, today), getGoalOptions(user)]);
+  const [habits, goals] = authedUser
+    ? await Promise.all([getHabitsWithStats(authedUser, today), getGoalOptions(authedUser)])
+    : [demoHabits(), demoGoalOptions()];
   const due = habits.filter((h) => h.stats.scheduledToday);
   const done = due.filter((h) => h.stats.doneToday).length;
   const avgRate = habits.length ? habits.reduce((s, h) => s + h.stats.rate, 0) / habits.length : 0;

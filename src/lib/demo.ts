@@ -1,8 +1,9 @@
 import "server-only";
 import type { CurrentUser } from "@/lib/session";
-import type { getDashboard, HabitView, GoalView } from "@/lib/queries";
+import type { getDashboard, HabitView, GoalView, GoalOption } from "@/lib/queries";
 import type { getJourneyDashboard } from "@/lib/journey-queries";
 import type { getAccessibleBoards } from "@/lib/work-queries";
+import type { getTodayVariableExpenses } from "@/lib/finance-queries";
 import { todayISO, toDbDate, type ISODate } from "@/lib/dates";
 
 /**
@@ -52,7 +53,7 @@ export function demoUser(): CurrentUser {
   } as unknown as CurrentUser;
 }
 
-function demoHabit(id: string, name: string, icon: string, current: number, scheduledToday: boolean, doneToday: boolean): HabitView {
+export function demoHabit(id: string, name: string, icon: string, current: number, scheduledToday: boolean, doneToday: boolean): HabitView {
   return {
     id,
     name,
@@ -70,7 +71,7 @@ function demoHabit(id: string, name: string, icon: string, current: number, sche
   } as unknown as HabitView;
 }
 
-function demoGoal(id: string, title: string, color: string, progress: number, horizon: GoalView["horizon"]): GoalView {
+export function demoGoal(id: string, title: string, color: string, progress: number, horizon: GoalView["horizon"]): GoalView {
   return {
     id,
     title,
@@ -151,4 +152,88 @@ export function demoDashboard(today: ISODate, weekDays: ISODate[]) {
     boards: [] as Awaited<ReturnType<typeof getAccessibleBoards>>,
     journey,
   };
+}
+
+/** Danh sách mục tiêu (dạng option) để các nút "Tạo mới" có sẵn lựa chọn gắn mục tiêu. */
+export function demoGoalOptions(): GoalOption[] {
+  return [
+    { id: "dg-1", title: "Đọc 12 cuốn sách trong năm", horizon: "YEAR", year: new Date().getFullYear(), quarter: null, month: null, weekStart: null },
+    { id: "dg-2", title: "Chạy 5km không nghỉ", horizon: "QUARTER", year: new Date().getFullYear(), quarter: 1, month: null, weekStart: null },
+    { id: "dg-3", title: "Tiết kiệm 20 triệu", horizon: "MONTH", year: new Date().getFullYear(), quarter: null, month: 1, weekStart: null },
+  ] as unknown as GoalOption[];
+}
+
+/** Bộ dữ liệu cho /goals — một mục tiêu mỗi cấp kỳ hạn để phần nhóm theo kỳ có nội dung. */
+export function demoGoals(year: number): GoalView[] {
+  const week = todayISO();
+  return [
+    demoGoal("dg-1", "Đọc 12 cuốn sách trong năm", "ochre", 0.42, "YEAR"),
+    { ...demoGoal("dg-2", "Chạy 5km không nghỉ", "jade", 0.68, "QUARTER"), quarter: Math.ceil((new Date().getMonth() + 1) / 3), year },
+    { ...demoGoal("dg-3", "Tiết kiệm 20 triệu", "mist", 0.25, "MONTH"), month: new Date().getMonth() + 1, year },
+    { ...demoGoal("dg-4", "Hoàn thành báo cáo tuần", "rose", 0.8, "WEEK"), weekStart: week, year },
+  ] as unknown as GoalView[];
+}
+
+/** Bộ dữ liệu cho /journey — một hành trình đang chạy ở Level 01, ngày 5/180. */
+export function demoJourneyPage() {
+  const today = todayISO();
+  const habits = demoHabits();
+  const journey = {
+    journey: {
+      id: "dj-1",
+      status: "ACTIVE",
+      currentDay: 5,
+      programId: "dp-1",
+      program: { durationDays: 180 },
+      timezone: "Asia/Ho_Chi_Minh",
+      commitments: { wakeTime: "06:30" },
+    },
+    today,
+    dayRecord: {
+      status: "IN_PROGRESS",
+      wakeConfirmedAt: null,
+      reflection: null,
+      dailyChallengeCompletedAt: null,
+    },
+    level: {
+      number: 1,
+      title: "RESET",
+      endDay: 15,
+      objective: "Nhìn rõ hiện trạng, sắp xếp lại nhịp sống và thiết lập những thói quen nền tảng vừa sức.",
+      reflectionQuestions: ["Điều gì khiến bạn hài lòng nhất tuần này?", "Bạn muốn điều chỉnh gì cho tuần tới?"],
+    },
+    levelReview: null,
+    dailyScore: 58,
+    workspaceTasks: [
+      { id: "dwt-1", title: "Gửi báo cáo tuần", description: null, priority: "NORMAL", dueDate: null, completedAt: null, listName: "Đang làm", boardName: "Công việc" },
+      { id: "dwt-2", title: "Chuẩn bị họp khách hàng", description: null, priority: "URGENT", dueDate: null, completedAt: null, listName: "Đang làm", boardName: "Công việc" },
+    ],
+    personalMissions: [
+      { id: "dpm-1", title: "Đọc 20 trang sách", description: null, category: "growth", suggestedMinutes: 20, xpReward: 10, completedAt: null },
+    ],
+    dailyChallenge: { title: "Không dùng điện thoại 30 phút trước khi ngủ", description: "Thử thách nhỏ giúp ngủ ngon hơn.", completionCriteria: "Xác nhận đã thực hiện", xpReward: 15, completed: false },
+    habits,
+    achievements: [{ id: "da-1", definition: { title: "Khởi đầu vững vàng", description: "Hoàn thành 5 ngày đầu tiên của hành trình." } }],
+    weeklyCommitmentProgress: [
+      { optionId: "wc-1", label: "Tập thể dục", count: 3, target: 5, done: false, checkedToday: true },
+      { optionId: "wc-2", label: "Đọc sách", count: 5, target: 5, done: true, checkedToday: true },
+    ],
+  };
+  const expense = { totalVnd: 120_000, entries: [{ id: "de-1", amountVnd: 120_000, note: "Ăn trưa", category: "food" }] };
+  return {
+    journey: journey as unknown as Awaited<ReturnType<typeof getJourneyDashboard>>,
+    expense: expense as unknown as Awaited<ReturnType<typeof getTodayVariableExpenses>>,
+  };
+}
+
+/** Bộ dữ liệu cho /habits. */
+export function demoHabits(): HabitView[] {
+  return [
+    demoHabit("dh-1", "Đọc sách 20 phút", "book", 12, true, false),
+    demoHabit("dh-2", "Chạy bộ / vận động", "walk", 9, true, true),
+    demoHabit("dh-3", "Thiền 10 phút", "brain", 21, true, false),
+    demoHabit("dh-4", "Uống đủ nước", "water", 6, true, true),
+    demoHabit("dh-5", "Viết nhật ký", "pen", 4, false, false),
+    demoHabit("dh-6", "Ngủ trước 23h", "moon", 15, true, false),
+  ];
 }

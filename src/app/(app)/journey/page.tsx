@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Compass, Flame, Quote, Target, Trophy } from "lucide-react";
 import { db } from "@/lib/db";
 import { getOptionalUser } from "@/lib/session";
-import { GuestTeaser } from "@/components/guest-teaser";
+import { demoUser, demoJourneyPage } from "@/lib/demo";
 import { getJourneyDashboard } from "@/lib/journey-queries";
 import { getTodayVariableExpenses } from "@/lib/finance-queries";
 import { syncOverdueDiscipline } from "@/lib/journey-score-ledger";
@@ -42,14 +42,20 @@ function AsideCardHead({ eyebrow, title }: { eyebrow: string; title: string }) {
 }
 
 export default async function JourneyPage() {
-  const user = await getOptionalUser();
+  const authedUser = await getOptionalUser();
   const { t } = await getI18n();
-  if (!user) return <GuestTeaser t={t} />;
-  await syncOverdueDiscipline(user.id);
-  const [journey, expense] = await Promise.all([
-    getJourneyDashboard(user),
-    getTodayVariableExpenses(user.id, user.timezone),
-  ]);
+  const user = authedUser ?? demoUser();
+  let journey: Awaited<ReturnType<typeof getJourneyDashboard>>;
+  let expense: Awaited<ReturnType<typeof getTodayVariableExpenses>>;
+  if (authedUser) {
+    await syncOverdueDiscipline(authedUser.id);
+    [journey, expense] = await Promise.all([
+      getJourneyDashboard(authedUser),
+      getTodayVariableExpenses(authedUser.id, authedUser.timezone),
+    ]);
+  } else {
+    ({ journey, expense } = demoJourneyPage());
+  }
 
   if (!journey) {
     return (

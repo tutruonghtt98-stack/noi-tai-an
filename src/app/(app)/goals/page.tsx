@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/page-header";
 import { Empty } from "@/components/ui/empty";
 import { SegmentLinks } from "@/components/ui/segment-links";
 import { todayISO } from "@/lib/dates";
-import { GuestTeaser } from "@/components/guest-teaser";
+import { demoUser, demoGoals, demoGoalOptions } from "@/lib/demo";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -23,15 +23,17 @@ type H = "YEAR" | "QUARTER" | "MONTH" | "WEEK";
 const HORIZONS: H[] = ["YEAR", "QUARTER", "MONTH", "WEEK"];
 
 export default async function GoalsPage({ searchParams }: { searchParams: Promise<{ h?: string; y?: string }> }) {
-  const user = await getOptionalUser();
+  const authedUser = await getOptionalUser();
   const { t } = await getI18n();
-  if (!user) return <GuestTeaser t={t} />;
+  const user = authedUser ?? demoUser();
   const sp = await searchParams;
   const currentYear = Number(todayISO(user.timezone).slice(0, 4));
   const year = Number(sp.y) || currentYear;
   const horizon = HORIZONS.includes(sp.h as H) ? (sp.h as H) : undefined;
 
-  const [goals, options] = await Promise.all([getGoals(user, { year, horizon }), getGoalOptions(user)]);
+  const [goals, options] = authedUser
+    ? await Promise.all([getGoals(authedUser, { year, horizon }), getGoalOptions(authedUser)])
+    : [demoGoals(year).filter((g) => !horizon || g.horizon === horizon), demoGoalOptions()];
 
   // Nhóm theo kỳ: Năm → từng Quý → từng Tháng
   const groups = new Map<string, GoalView[]>();
