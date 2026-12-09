@@ -296,6 +296,24 @@ export function demoFinance(): { dashboard: FinanceDashboard; transactionsWindow
   return { dashboard, transactionsWindow, savingsGoals };
 }
 
+/** Bộ dữ liệu cho /departments. */
+export function demoDepartments() {
+  const active = { id: "dw-1", name: "Không gian làm việc", ownerId: "demo", _count: { departments: 2, members: 5 } };
+  return {
+    active,
+    list: [active],
+    overview: {
+      departments: 2,
+      members: 5,
+      teams: 3,
+      recentDepartments: [
+        { id: "dd-1", name: "Kinh doanh", color: "ochre", _count: { members: 3, teams: 2 }, manager: { name: "Lê Thị Hoa", image: null } },
+        { id: "dd-2", name: "Vận hành", color: "jade", _count: { members: 2, teams: 1 }, manager: null },
+      ],
+    },
+  };
+}
+
 /** Bộ dữ liệu cho /habits. */
 export function demoHabits(): HabitView[] {
   return [

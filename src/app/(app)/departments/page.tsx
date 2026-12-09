@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Building2 } from "lucide-react";
 import { getOptionalUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
-import { GuestTeaser } from "@/components/guest-teaser";
+import { demoUser, demoDepartments } from "@/lib/demo";
 import { resolveActiveWorkspace, getWorkspaceOverview } from "@/lib/department-queries";
 import { SplitHeading } from "@/components/ui/split-heading";
 import { CountUp } from "@/components/ui/count-up";
@@ -23,14 +23,19 @@ export const instant = false;
 export const metadata: Metadata = { title: "Phòng ban" };
 
 export default async function DepartmentsOverviewPage({ searchParams }: { searchParams: Promise<{ w?: string }> }) {
-  const user = await getOptionalUser();
+  const authedUser = await getOptionalUser();
   const { t } = await getI18n();
-  if (!user) return <GuestTeaser t={t} />;
+  const user = authedUser ?? demoUser();
   const w = t.departments;
   const sp = await searchParams;
 
-  const { active, list } = await resolveActiveWorkspace(user.id, user.name, sp.w);
-  const overview = await getWorkspaceOverview(active.id);
+  const { active, list, overview } = authedUser
+    ? await (async () => {
+        const { active, list } = await resolveActiveWorkspace(authedUser.id, authedUser.name, sp.w);
+        const overview = await getWorkspaceOverview(active.id);
+        return { active, list, overview };
+      })()
+    : demoDepartments();
   const isOwner = active.ownerId === user.id;
 
   return (
