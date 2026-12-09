@@ -3,8 +3,8 @@ import type { CurrentUser } from "@/lib/session";
 import type { getDashboard, HabitView, GoalView, GoalOption } from "@/lib/queries";
 import type { getJourneyDashboard } from "@/lib/journey-queries";
 import type { getAccessibleBoards } from "@/lib/work-queries";
-import type { getTodayVariableExpenses } from "@/lib/finance-queries";
-import { todayISO, toDbDate, type ISODate } from "@/lib/dates";
+import type { getTodayVariableExpenses, FinanceDashboard, SerializedFinanceTransaction } from "@/lib/finance-queries";
+import { todayISO, toDbDate, addDays, type ISODate } from "@/lib/dates";
 
 /**
  * Dữ liệu minh hoạ cho khách chưa đăng nhập — để các trang nội dung chính hiện ĐÚNG giao diện
@@ -258,6 +258,42 @@ export function demoBoards(): Awaited<ReturnType<typeof getAccessibleBoards>> {
       ],
     },
   ] as unknown as Awaited<ReturnType<typeof getAccessibleBoards>>;
+}
+
+/** Bộ dữ liệu cho /finance. */
+export function demoFinance(): { dashboard: FinanceDashboard; transactionsWindow: SerializedFinanceTransaction[]; savingsGoals: { id: string; name: string; targetVnd: number; targetDate: ISODate | null; savedVnd: number }[] } {
+  const now = new Date().toISOString();
+  const tx = (id: string, type: "INCOME" | "EXPENSE", amountVnd: number, category: string, daysAgo: number): SerializedFinanceTransaction => ({
+    id,
+    type,
+    amountVnd,
+    category,
+    accountName: "Tiền mặt",
+    note: null,
+    occurredAt: toDbDate(addDays(todayISO(), -daysAgo)).toISOString(),
+    recurringRuleId: null,
+    savingsGoalId: null,
+    createdAt: now,
+    updatedAt: now,
+  });
+  const transactionsWindow = [
+    tx("dt-1", "INCOME", 15_000_000, "Lương", 3),
+    tx("dt-2", "EXPENSE", 2_500_000, "Ăn uống", 2),
+    tx("dt-3", "EXPENSE", 800_000, "Di chuyển", 1),
+    tx("dt-4", "EXPENSE", 1_200_000, "Mua sắm", 0),
+  ];
+  const dashboard: FinanceDashboard = {
+    incomeThisMonth: 15_000_000,
+    expenseThisMonth: 4_500_000,
+    budgets: [
+      { category: "Ăn uống", limitVnd: 3_000_000, spentVnd: 2_500_000, level: "WARN_80" },
+      { category: "Di chuyển", limitVnd: 1_000_000, spentVnd: 800_000, level: "WARN_80" },
+    ],
+    recentTransactions: transactionsWindow,
+    recurringRules: [],
+  };
+  const savingsGoals = [{ id: "dsg-1", name: "Quỹ dự phòng", targetVnd: 50_000_000, targetDate: null, savedVnd: 18_000_000 }];
+  return { dashboard, transactionsWindow, savingsGoals };
 }
 
 /** Bộ dữ liệu cho /habits. */

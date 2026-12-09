@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getOptionalUser } from "@/lib/session";
-import { GuestTeaser } from "@/components/guest-teaser";
+import { demoUser, demoFinance } from "@/lib/demo";
 import {
   getFinanceDashboard,
   getFinanceSavingsGoals,
@@ -20,17 +20,22 @@ export const instant = false;
 export const metadata: Metadata = { title: "Tài chính" };
 
 export default async function FinancePage() {
-  const user = await getOptionalUser();
+  const authedUser = await getOptionalUser();
   const { t } = await getI18n();
-  if (!user) return <GuestTeaser t={t} />;
+  const user = authedUser ?? demoUser();
   const today = isoInZone(new Date(), user.timezone);
 
-  await runDueRecurringRules(user.id, user.timezone);
-  const [dashboard, transactionsWindow, savingsGoals] = await Promise.all([
-    getFinanceDashboard(user.id, user.timezone),
-    getFinanceTransactionsWindow(user.id, user.timezone),
-    getFinanceSavingsGoals(user.id),
-  ]);
+  const { dashboard, transactionsWindow, savingsGoals } = authedUser
+    ? await (async () => {
+        await runDueRecurringRules(authedUser.id, authedUser.timezone);
+        const [dashboard, transactionsWindow, savingsGoals] = await Promise.all([
+          getFinanceDashboard(authedUser.id, authedUser.timezone),
+          getFinanceTransactionsWindow(authedUser.id, authedUser.timezone),
+          getFinanceSavingsGoals(authedUser.id),
+        ]);
+        return { dashboard, transactionsWindow, savingsGoals };
+      })()
+    : demoFinance();
 
   return (
     <>
