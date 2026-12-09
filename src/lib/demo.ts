@@ -226,6 +226,40 @@ export function demoJourneyPage() {
   };
 }
 
+/** Bộ dữ liệu cho /workspace — một bảng mẫu với vài thẻ trải trên 3 cột. */
+export function demoBoards(): Awaited<ReturnType<typeof getAccessibleBoards>> {
+  const card = (id: string, listId: string, title: string, priority: string) => ({
+    id,
+    listId,
+    label: null,
+    title,
+    description: null,
+    teamId: null,
+    reviewerEmail: null,
+    assignees: [],
+    dueDate: null,
+    startDate: null,
+    completedAt: null,
+    priority,
+    sortOrder: 0,
+    checklist: [],
+  });
+  return [
+    {
+      id: "db-1",
+      name: "Công việc của tôi",
+      userId: "demo",
+      access: "owner",
+      dueDate: null,
+      lists: [
+        { id: "dl-1", name: "listToDo", color: "muted", cards: [card("dc-1", "dl-1", "Lên kế hoạch tuần mới", "NORMAL"), card("dc-2", "dl-1", "Phản hồi email khách hàng", "URGENT")] },
+        { id: "dl-2", name: "listInProgress", color: "mist", cards: [card("dc-3", "dl-2", "Chuẩn bị slide thuyết trình", "NORMAL")] },
+        { id: "dl-3", name: "listDone", color: "jade", cards: [card("dc-4", "dl-3", "Nộp báo cáo tháng", "LOW")] },
+      ],
+    },
+  ] as unknown as Awaited<ReturnType<typeof getAccessibleBoards>>;
+}
+
 /** Bộ dữ liệu cho /habits. */
 export function demoHabits(): HabitView[] {
   return [

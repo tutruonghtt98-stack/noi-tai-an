@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getOptionalUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
-import { GuestTeaser } from "@/components/guest-teaser";
+import { demoUser, demoBoards } from "@/lib/demo";
 import { getAccessibleBoards, DEFAULT_LISTS } from "@/lib/work-queries";
 import { getUserTeams, getUserWorkspaceMembers } from "@/lib/department-queries";
 import { todayISO } from "@/lib/dates";
@@ -21,14 +21,16 @@ export const instant = false;
 export const metadata: Metadata = { title: "Workspace" };
 
 export default async function WorkspacePage({ searchParams }: { searchParams: Promise<{ card?: string; v?: string }> }) {
-  const user = await getOptionalUser();
+  const authedUser = await getOptionalUser();
   const { t } = await getI18n();
-  if (!user) return <GuestTeaser t={t} />;
+  const user = authedUser ?? demoUser();
   const w = t.work.workspace;
   const sp = await searchParams;
   const view = parseWorkView(sp.v);
 
-  const [boards, teams, members] = await Promise.all([getAccessibleBoards(user.id), getUserTeams(user.id), getUserWorkspaceMembers(user.id)]);
+  const [boards, teams, members] = authedUser
+    ? await Promise.all([getAccessibleBoards(authedUser.id), getUserTeams(authedUser.id), getUserWorkspaceMembers(authedUser.id)])
+    : [demoBoards(), [], []];
   const teamOptions = teams.map((t) => ({ id: t.id, name: t.department ? `${t.department.name} / ${t.name}` : t.name }));
   const today = todayISO(user.timezone);
 
