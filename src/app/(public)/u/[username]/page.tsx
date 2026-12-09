@@ -30,6 +30,17 @@ async function load(username: string) {
   return db.user.findUnique({ where: { username: username.toLowerCase() } });
 }
 
+/**
+ * Chỉ các field được phép hiển thị/dùng cho JSX trên trang hồ sơ công khai này.
+ * `load()` vẫn trả về cả User (email, role,...) để dùng cho logic server-side (vd. asUser bên
+ * dưới) — nhưng mọi chỗ render ra JSX phải đi qua object này, để không ai vô tình truyền thẳng
+ * `profile` (có email) vào một Client Component hoặc JSON.stringify nó.
+ */
+function toPublicProfile(u: NonNullable<Awaited<ReturnType<typeof load>>>) {
+  const { id, username, name, bio, image, createdAt, timezone, profilePublic, showGoals, showStats, showBadges, showChallenges } = u;
+  return { id, username, name, bio, image, createdAt, timezone, profilePublic, showGoals, showStats, showBadges, showChallenges };
+}
+
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const u = await load((await params).username);
   if (!u?.profilePublic) return { title: "Hồ sơ", robots: { index: false } };
@@ -51,8 +62,9 @@ export default async function ProfilePage({ params }: Params) {
   if (!profile || profile.bannedAt) notFound();
   const isOwner = viewer?.id === profile.id;
   const p = t.community.profile;
+  const pub = toPublicProfile(profile);
 
-  if (!profile.profilePublic && !isOwner) {
+  if (!pub.profilePublic && !isOwner) {
     return (
       <section className="card mx-auto max-w-md py-14 text-center">
         <Lock className="mx-auto size-10 text-muted" aria-hidden />
@@ -61,27 +73,27 @@ export default async function ProfilePage({ params }: Params) {
     );
   }
 
-  if (isOwner) await syncBadges(profile.id);
+  if (isOwner) await syncBadges(pub.id);
   const see = (flag: boolean) => isOwner || flag;
-  const today = todayISO(profile.timezone);
+  const today = todayISO(pub.timezone);
   const asUser = profile as CurrentUser;
 
   const [followers, followingCount, iFollow] = await Promise.all([
-    db.follow.count({ where: { followingId: profile.id } }),
-    db.follow.count({ where: { followerId: profile.id } }),
-    viewer && !isOwner ? db.follow.findUnique({ where: { followerId_followingId: { followerId: viewer.id, followingId: profile.id } } }) : null,
+    db.follow.count({ where: { followingId: pub.id } }),
+    db.follow.count({ where: { followerId: pub.id } }),
+    viewer && !isOwner ? db.follow.findUnique({ where: { followerId_followingId: { followerId: viewer.id, followingId: pub.id } } }) : null,
   ]);
   const [badges, goals, habits, focus, challenges, feed] = await Promise.all([
-    see(profile.showBadges) ? db.userBadge.findMany({ where: { userId: profile.id }, orderBy: { awardedAt: "desc" } }) : [],
+    see(pub.showBadges) ? db.userBadge.findMany({ where: { userId: pub.id }, orderBy: { awardedAt: "desc" } }) : [],
     // Fetched for the goalsDone stat too (needs completedGoals.length even when showGoals is off);
-    // the goals section below still renders gated on see(profile.showGoals) alone, independently of showStats.
-    see(profile.showGoals) || see(profile.showStats) ? getGoals(asUser) : [],
-    see(profile.showStats) ? getHabitsWithStats(asUser, today, 200) : [],
-    see(profile.showStats) ? db.focusSession.aggregate({ where: { userId: profile.id }, _sum: { actualMinutes: true } }) : null,
-    see(profile.showChallenges)
-      ? db.challengeMember.findMany({ where: { userId: profile.id, completedAt: { not: null } }, include: { challenge: { select: { id: true, title: true, durationDays: true, official: true } } }, orderBy: { completedAt: "desc" } })
+    // the goals section below still renders gated on see(pub.showGoals) alone, independently of showStats.
+    see(pub.showGoals) || see(pub.showStats) ? getGoals(asUser) : [],
+    see(pub.showStats) ? getHabitsWithStats(asUser, today, 200) : [],
+    see(pub.showStats) ? db.focusSession.aggregate({ where: { userId: pub.id }, _sum: { actualMinutes: true } }) : null,
+    see(pub.showChallenges)
+      ? db.challengeMember.findMany({ where: { userId: pub.id, completedAt: { not: null } }, include: { challenge: { select: { id: true, title: true, durationDays: true, official: true } } }, orderBy: { completedAt: "desc" } })
       : [],
-    viewer ? getFeed(viewer.id, { authorId: profile.id }) : null,
+    viewer ? getFeed(viewer.id, { authorId: pub.id }) : null,
   ]);
 
   const dateFmt = new Intl.DateTimeFormat(locale === "en" ? "en-US" : "vi-VN", { dateStyle: "medium" });
@@ -95,8 +107,8 @@ export default async function ProfilePage({ params }: Params) {
   // Dòng thời gian cột mốc
   type Milestone = { at: Date; icon: typeof Award; text: string };
   const milestones: Milestone[] = [
-    { at: profile.createdAt, icon: Sparkles, text: p.milestoneJoin },
-    ...(see(profile.showGoals) ? completedGoals.filter((g) => g.completedAt).map((g) => ({ at: new Date(g.completedAt!), icon: Target, text: fmt(p.milestoneGoal, { t: g.title }) })) : []),
+    { at: pub.createdAt, icon: Sparkles, text: p.milestoneJoin },
+    ...(see(pub.showGoals) ? completedGoals.filter((g) => g.completedAt).map((g) => ({ at: new Date(g.completedAt!), icon: Target, text: fmt(p.milestoneGoal, { t: g.title }) })) : []),
     ...challenges.map((c) => ({ at: c.completedAt!, icon: Trophy, text: fmt(p.milestoneChallenge, { t: c.challenge.title }) })),
     ...badges.map((b) => ({ at: b.awardedAt, icon: Award, text: fmt(p.milestoneBadge, { t: badgeLabel(b.code, b.meta)[0]! }) })),
   ].sort((a, b) => b.at.getTime() - a.at.getTime());
@@ -109,13 +121,13 @@ export default async function ProfilePage({ params }: Params) {
       <div className="mx-auto grid max-w-5xl grid-cols-1 gap-[var(--gap)]">
       <section className="card hero-glow">
         <div className="flex flex-wrap items-center gap-5">
-          {isOwner ? <AvatarUploader name={profile.name ?? "?"} image={profile.image} /> : <Avatar name={profile.name ?? "?"} image={profile.image} size={88} />}
+          {isOwner ? <AvatarUploader name={pub.name ?? "?"} image={pub.image} /> : <Avatar name={pub.name ?? "?"} image={pub.image} size={88} />}
           <div className="min-w-0 flex-1">
-            <h1 className="text-3xl font-semibold">{profile.name}</h1>
+            <h1 className="text-3xl font-semibold">{pub.name}</h1>
             <p className="text-muted">
-              @{profile.username} · {fmt(p.memberSince, { d: dateFmt.format(profile.createdAt) })}
+              @{pub.username} · {fmt(p.memberSince, { d: dateFmt.format(pub.createdAt) })}
             </p>
-            {profile.bio && <p className="mt-2 max-w-xl text-ink-2">{profile.bio}</p>}
+            {pub.bio && <p className="mt-2 max-w-xl text-ink-2">{pub.bio}</p>}
             <p className="mt-2 flex gap-4 text-sm">
               <span>
                 <strong className="tabular">{followers}</strong> <span className="text-muted">{t.follow.followers}</span>
@@ -125,10 +137,10 @@ export default async function ProfilePage({ params }: Params) {
               </span>
             </p>
           </div>
-          {viewer && !isOwner && <FollowButton userId={profile.id} initial={!!iFollow} />}
+          {viewer && !isOwner && <FollowButton userId={pub.id} initial={!!iFollow} />}
           {isOwner && (
             <div className="flex flex-col items-end gap-2">
-              {!profile.profilePublic && (
+              {!pub.profilePublic && (
                 <span className="badge">
                   <Lock className="size-3" aria-hidden /> {p.onlyYou}
                 </span>
@@ -141,7 +153,7 @@ export default async function ProfilePage({ params }: Params) {
         </div>
       </section>
 
-      {see(profile.showStats) && (
+      {see(pub.showStats) && (
         <section className="card grid grid-cols-2 gap-3 p-3 sm:p-4 md:grid-cols-4" aria-label={p.stats}>
           {[
             [p.totalFocus, `${Math.round((focus?._sum.actualMinutes ?? 0) / 60)}h`],
@@ -154,16 +166,16 @@ export default async function ProfilePage({ params }: Params) {
               <p className="tabular mt-3 text-3xl font-semibold">{v}</p>
             </div>
           ))}
-          <OnlyYou show={profile.showStats} label={p.onlyYou} />
+          <OnlyYou show={pub.showStats} label={p.onlyYou} />
         </section>
       )}
 
       <div className="grid grid-cols-1 gap-[var(--gap)] lg:grid-cols-2">
-        {see(profile.showBadges) && (
+        {see(pub.showBadges) && (
           <section className="card" aria-labelledby="badges">
             <h2 id="badges" className="card-title mb-4">
               {p.badges}
-              <OnlyYou show={profile.showBadges} label={p.onlyYou} />
+              <OnlyYou show={pub.showBadges} label={p.onlyYou} />
             </h2>
             {badges.length === 0 ? (
               <p className="text-sm text-muted">{p.noBadges}</p>
@@ -186,11 +198,11 @@ export default async function ProfilePage({ params }: Params) {
           </section>
         )}
 
-        {see(profile.showGoals) && (
+        {see(pub.showGoals) && (
           <section className="card" aria-labelledby="goals">
             <h2 id="goals" className="card-title mb-4">
               {p.goals}
-              <OnlyYou show={profile.showGoals} label={p.onlyYou} />
+              <OnlyYou show={pub.showGoals} label={p.onlyYou} />
             </h2>
             <ul className="space-y-4">
               {activeGoals.slice(0, 6).map((g) => (
@@ -207,11 +219,11 @@ export default async function ProfilePage({ params }: Params) {
           </section>
         )}
 
-        {see(profile.showChallenges) && (
+        {see(pub.showChallenges) && (
           <section className="card" aria-labelledby="chs">
             <h2 id="chs" className="card-title mb-4">
               {p.challenges}
-              <OnlyYou show={profile.showChallenges} label={p.onlyYou} />
+              <OnlyYou show={pub.showChallenges} label={p.onlyYou} />
             </h2>
             <ul className="space-y-2">
               {challenges.map((c) => (
@@ -249,7 +261,7 @@ export default async function ProfilePage({ params }: Params) {
           <h2 id="posts" className="card-title flex items-center gap-2">
             <Flag className="size-5" aria-hidden /> {p.posts}
           </h2>
-          <FeedList initial={feed.items} nextCursor={feed.nextCursor} filter={{ authorId: profile.id }} isAdmin={viewer?.role === "ADMIN"} />
+          <FeedList initial={feed.items} nextCursor={feed.nextCursor} filter={{ authorId: pub.id }} isAdmin={viewer?.role === "ADMIN"} />
         </section>
       )}
       </div>
