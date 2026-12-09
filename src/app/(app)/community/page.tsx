@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireUser } from "@/lib/session";
+import { getOptionalUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
+import { GuestTeaser } from "@/components/guest-teaser";
 import { CATEGORIES, getFeed } from "@/lib/community";
 import { Composer } from "@/components/community/composer";
 import { FeedList } from "@/components/community/feed-list";
@@ -16,8 +17,9 @@ export const instant = false;
 export const metadata: Metadata = { title: "Cộng đồng" };
 
 export default async function CommunityFeed({ searchParams }: { searchParams: Promise<{ cat?: string; f?: string }> }) {
-  const user = await requireUser();
+  const user = await getOptionalUser();
   const { t } = await getI18n();
+  if (!user) return <GuestTeaser t={t} />;
   const sp = await searchParams;
   const category = CATEGORIES.includes(sp.cat as PostCategory) ? (sp.cat as PostCategory) : null;
   const following = sp.f === "following";

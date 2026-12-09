@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Building2 } from "lucide-react";
-import { requireUser } from "@/lib/session";
+import { getOptionalUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
+import { GuestTeaser } from "@/components/guest-teaser";
 import { resolveActiveWorkspace, getWorkspaceOverview } from "@/lib/department-queries";
 import { SplitHeading } from "@/components/ui/split-heading";
 import { CountUp } from "@/components/ui/count-up";
@@ -22,8 +23,9 @@ export const instant = false;
 export const metadata: Metadata = { title: "Phòng ban" };
 
 export default async function DepartmentsOverviewPage({ searchParams }: { searchParams: Promise<{ w?: string }> }) {
-  const user = await requireUser();
+  const user = await getOptionalUser();
   const { t } = await getI18n();
+  if (!user) return <GuestTeaser t={t} />;
   const w = t.departments;
   const sp = await searchParams;
 

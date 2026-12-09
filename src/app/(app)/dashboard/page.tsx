@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, LogIn, Star, Target } from "lucide-react";
+import { ArrowUpRight, Star, Target } from "lucide-react";
 import { getOptionalUser } from "@/lib/session";
+import { GuestTeaser } from "@/components/guest-teaser";
 import { getI18n } from "@/lib/i18n";
 import { fmt } from "@/lib/i18n/format";
 import { addDays, dayOfWeek, fromDbDate, hourInZone, isoInZone, startOfWeek, timeInZone, toDbDate, todayISO } from "@/lib/dates";
@@ -53,34 +54,10 @@ function CardHead({ title, href, label }: { title: string; href?: string; label?
   );
 }
 
-/** Khách chưa đăng nhập xem được /dashboard nhưng không có dữ liệu thật (không có user để
- * truy vấn) — hiện bản rỗng/giới thiệu thay vì các widget cần user thật (thói quen, kế hoạch,
- * phiên tập trung,...) để tránh gọi action yêu cầu đăng nhập khi khách tương tác. */
-function GuestDashboard({ t }: { t: Awaited<ReturnType<typeof getI18n>>["t"] }) {
-  return (
-    <div className="grid grid-cols-1 gap-[var(--gap)]">
-      <section className="card hero-glow text-center">
-        <h1 className="text-2xl font-semibold sm:text-[2rem]">{t.auth.title}</h1>
-        <p className="mx-auto mt-2 max-w-md text-ink-2">{t.auth.subtitle}</p>
-        <Link href="/login" className="btn btn-primary mx-auto mt-5 w-fit">
-          <LogIn className="size-4" aria-hidden /> {t.auth.signIn}
-        </Link>
-      </section>
-      <section className="card grid grid-cols-1 gap-5 sm:grid-cols-3">
-        {t.auth.points.map((p) => (
-          <div key={p} className="rounded-2xl bg-surface-2 p-5 text-sm font-medium text-ink-2">
-            {p}
-          </div>
-        ))}
-      </section>
-    </div>
-  );
-}
-
 export default async function DashboardPage() {
   const user = await getOptionalUser();
   const { t, locale } = await getI18n();
-  if (!user) return <GuestDashboard t={t} />;
+  if (!user) return <GuestTeaser t={t} />;
   const today = todayISO(user.timezone);
   const weekStart = startOfWeek(today, user.weekStartsOn);
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));

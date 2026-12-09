@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { requireUser } from "@/lib/session";
+import { getOptionalUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
+import { GuestTeaser } from "@/components/guest-teaser";
 import { getAccessibleBoards, DEFAULT_LISTS } from "@/lib/work-queries";
 import { getUserTeams, getUserWorkspaceMembers } from "@/lib/department-queries";
 import { todayISO } from "@/lib/dates";
@@ -20,8 +21,9 @@ export const instant = false;
 export const metadata: Metadata = { title: "Workspace" };
 
 export default async function WorkspacePage({ searchParams }: { searchParams: Promise<{ card?: string; v?: string }> }) {
-  const user = await requireUser();
+  const user = await getOptionalUser();
   const { t } = await getI18n();
+  if (!user) return <GuestTeaser t={t} />;
   const w = t.work.workspace;
   const sp = await searchParams;
   const view = parseWorkView(sp.v);

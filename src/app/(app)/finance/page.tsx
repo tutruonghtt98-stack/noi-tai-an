@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { requireUser } from "@/lib/session";
+import { getOptionalUser } from "@/lib/session";
+import { GuestTeaser } from "@/components/guest-teaser";
 import {
   getFinanceDashboard,
   getFinanceSavingsGoals,
@@ -19,8 +20,9 @@ export const instant = false;
 export const metadata: Metadata = { title: "Tài chính" };
 
 export default async function FinancePage() {
-  const user = await requireUser();
+  const user = await getOptionalUser();
   const { t } = await getI18n();
+  if (!user) return <GuestTeaser t={t} />;
   const today = isoInZone(new Date(), user.timezone);
 
   await runDueRecurringRules(user.id, user.timezone);

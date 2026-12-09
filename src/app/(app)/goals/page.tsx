@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Target } from "lucide-react";
-import { requireUser } from "@/lib/session";
+import { getOptionalUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
 import { getGoalOptions, getGoals, type GoalView } from "@/lib/queries";
 import { GoalCard, NewGoalButton } from "@/components/goals";
@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/page-header";
 import { Empty } from "@/components/ui/empty";
 import { SegmentLinks } from "@/components/ui/segment-links";
 import { todayISO } from "@/lib/dates";
+import { GuestTeaser } from "@/components/guest-teaser";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -22,8 +23,9 @@ type H = "YEAR" | "QUARTER" | "MONTH" | "WEEK";
 const HORIZONS: H[] = ["YEAR", "QUARTER", "MONTH", "WEEK"];
 
 export default async function GoalsPage({ searchParams }: { searchParams: Promise<{ h?: string; y?: string }> }) {
-  const user = await requireUser();
+  const user = await getOptionalUser();
   const { t } = await getI18n();
+  if (!user) return <GuestTeaser t={t} />;
   const sp = await searchParams;
   const currentYear = Number(todayISO(user.timezone).slice(0, 4));
   const year = Number(sp.y) || currentYear;

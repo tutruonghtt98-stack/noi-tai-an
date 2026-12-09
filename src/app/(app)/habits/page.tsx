@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Repeat } from "lucide-react";
-import { requireUser } from "@/lib/session";
+import { getOptionalUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
 import { todayISO } from "@/lib/dates";
 import { getGoalOptions, getHabitsWithStats } from "@/lib/queries";
@@ -8,6 +8,7 @@ import { HabitCard, NewHabitButton } from "@/components/habits";
 import { PageHeader } from "@/components/page-header";
 import { Empty } from "@/components/ui/empty";
 import { ProgressRing } from "@/components/ui/progress-ring";
+import { GuestTeaser } from "@/components/guest-teaser";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -17,8 +18,9 @@ export const instant = false;
 export const metadata: Metadata = { title: "Thói quen" };
 
 export default async function HabitsPage() {
-  const user = await requireUser();
+  const user = await getOptionalUser();
   const { t } = await getI18n();
+  if (!user) return <GuestTeaser t={t} />;
   const today = todayISO(user.timezone);
   const [habits, goals] = await Promise.all([getHabitsWithStats(user, today), getGoalOptions(user)]);
   const due = habits.filter((h) => h.stats.scheduledToday);

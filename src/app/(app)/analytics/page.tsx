@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { requireUser } from "@/lib/session";
+import { getOptionalUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
+import { GuestTeaser } from "@/components/guest-teaser";
 import { fmt } from "@/lib/i18n/format";
 import { getWorkCompletionReport, type CompletionBucket } from "@/lib/work-queries";
 import { getFinanceTransactionsWindow } from "@/lib/finance-queries";
@@ -27,8 +28,9 @@ type Period = (typeof PERIODS)[number];
 const BUCKET_DOT: Record<CompletionBucket, string> = { early: "bg-jade", onTime: "bg-success", late: "bg-danger", noDeadline: "bg-muted" };
 
 export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
-  const user = await requireUser();
+  const user = await getOptionalUser();
   const { t } = await getI18n();
+  if (!user) return <GuestTeaser t={t} />;
   const w = t.analytics;
   const sp = await searchParams;
   const period: Period = PERIODS.includes(Number(sp.period) as Period) ? (Number(sp.period) as Period) : 30;
