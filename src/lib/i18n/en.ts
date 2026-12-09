@@ -40,6 +40,7 @@ const en: Dict = {
     daysLeft: "{plan} · {n} days left",
     planLimitGoals: "The Free plan allows up to {n} active goals. Upgrade to Pro for unlimited.",
     planLimitHabits: "The Free plan allows up to {n} habits. Upgrade to Pro for unlimited.",
+    signInRequired: "Please sign in to use this feature.",
   },
   notificationsCenter: {
     title: "Notifications",

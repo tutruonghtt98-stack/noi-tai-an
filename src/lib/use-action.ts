@@ -48,6 +48,7 @@ export function useAction() {
       if (code === "CATEGORY_REQUIRED") return t.finance.categoryRequiredError;
       if (code === "WITHDRAWAL_EXCEEDS_SAVED") return t.finance.withdrawalExceedsSavedError;
       if (code === "DELETE_WOULD_MAKE_SAVINGS_NEGATIVE") return t.finance.deleteWouldMakeSavingsNegativeError;
+      if (code === "UNAUTHENTICATED") return t.common.signInRequired;
       return t.common.error;
     },
     [t],

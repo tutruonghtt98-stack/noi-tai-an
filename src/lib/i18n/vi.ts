@@ -38,6 +38,7 @@ const vi = {
     daysLeft: "{plan} · còn {n} ngày",
     planLimitGoals: "Gói Free cho phép tối đa {n} mục tiêu đang chạy. Nâng cấp Pro để không giới hạn.",
     planLimitHabits: "Gói Free cho phép tối đa {n} thói quen. Nâng cấp Pro để không giới hạn.",
+    signInRequired: "Vui lòng đăng nhập để sử dụng tính năng này.",
   },
   notificationsCenter: {
     title: "Thông báo",
