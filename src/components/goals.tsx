@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus, Pencil, Trash2, CheckCircle2, RotateCcw, Pause, ArrowUpRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n/format";
@@ -155,6 +155,14 @@ export function GoalForm({
     weekStart: (initial?.weekStart as string) ?? thisWeekStart(),
   });
   const [habitIds, setHabitIds] = useState<string[]>((initial?.habitIds as string[]) ?? []);
+  // GoalControls không remount GoalForm khi mở/đóng (chỉ NewGoalButton làm vậy qua key={k}), nên
+  // nếu không đồng bộ lại ở đây, chọn thói quen ở một form KHÁC (vd. tạo mục tiêu con, gỡ thói
+  // quen này khỏi mục tiêu hiện tại) rồi lưu form này sẽ gửi lại tập habitIds cũ, âm thầm cướp lại
+  // thói quen vừa chuyển đi.
+  useEffect(() => {
+    if (open) setHabitIds((initial?.habitIds as string[]) ?? []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
   const toggleHabitId = (id: string) => setHabitIds((xs) => (xs.includes(id) ? xs.filter((x) => x !== id) : [...xs, id]));
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }));
   const rank: Record<Horizon, number> = { YEAR: 0, QUARTER: 1, MONTH: 2, WEEK: 3 };

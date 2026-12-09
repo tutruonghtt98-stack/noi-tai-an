@@ -67,12 +67,15 @@ async function assertParent(userId: string, parentId: string | null, selfId?: st
 }
 
 /** Gắn đúng tập thói quen đã chọn vào mục tiêu — gỡ mọi thói quen đang gắn trước đó rồi gắn lại
- * danh sách mới, nên một thói quen luôn thuộc tối đa một mục tiêu tại một thời điểm. */
+ * danh sách mới, nên một thói quen luôn thuộc tối đa một mục tiêu tại một thời điểm. Chỉ xét
+ * thói quen CHƯA lưu trữ: ô chọn trong form chỉ liệt kê thói quen chưa lưu trữ, nên một thói quen
+ * đã lưu trữ nhưng vẫn đang gắn với mục tiêu này không nằm trong habitIds gửi lên — gỡ nó ở đây sẽ
+ * âm thầm mất liên kết mỗi khi sửa mục tiêu dù người dùng không đụng tới phần thói quen. */
 async function syncGoalHabits(userId: string, goalId: string, habitIds: string[]) {
-  await db.habit.updateMany({ where: { userId, goalId }, data: { goalId: null } });
-  if (habitIds.length) {
-    await db.habit.updateMany({ where: { userId, id: { in: habitIds }, archivedAt: null }, data: { goalId } });
-  }
+  await db.$transaction([
+    db.habit.updateMany({ where: { userId, goalId, archivedAt: null }, data: { goalId: null } }),
+    ...(habitIds.length ? [db.habit.updateMany({ where: { userId, id: { in: habitIds }, archivedAt: null }, data: { goalId } })] : []),
+  ]);
 }
 
 export async function createGoal(input: GoalInput) {
