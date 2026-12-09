@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getOptionalUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
-import { GuestTeaser } from "@/components/guest-teaser";
+import { demoUser, demoWorkReport, demoFinance } from "@/lib/demo";
 import { fmt } from "@/lib/i18n/format";
 import { getWorkCompletionReport, type CompletionBucket } from "@/lib/work-queries";
 import { getFinanceTransactionsWindow } from "@/lib/finance-queries";
@@ -28,31 +28,40 @@ type Period = (typeof PERIODS)[number];
 const BUCKET_DOT: Record<CompletionBucket, string> = { early: "bg-jade", onTime: "bg-success", late: "bg-danger", noDeadline: "bg-muted" };
 
 export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
-  const user = await getOptionalUser();
+  const authedUser = await getOptionalUser();
   const { t } = await getI18n();
-  if (!user) return <GuestTeaser t={t} />;
+  const user = authedUser ?? demoUser();
   const w = t.analytics;
   const sp = await searchParams;
   const period: Period = PERIODS.includes(Number(sp.period) as Period) ? (Number(sp.period) as Period) : 30;
 
   const todayIso = isoInZone(new Date(), user.timezone);
 
-  const [report, transactionsWindow, activeJourney] = await Promise.all([
-    getWorkCompletionReport(user.id, { days: period }),
-    getFinanceTransactionsWindow(user.id, user.timezone),
-    db.userJourney.findFirst({
-      where: { userId: user.id, status: { in: ["ACTIVE", "COMPLETED"] } },
-      orderBy: { joinedAt: "desc" },
-    }),
-  ]);
-
-  const disciplineHistory = activeJourney
-    ? await db.disciplineTransaction.findMany({
-        where: { journeyId: activeJourney.id },
-        select: { occurredAt: true, points: true },
-        orderBy: { occurredAt: "asc" },
-      })
-    : [];
+  const [report, transactionsWindow, activeJourney, disciplineHistory] = authedUser
+    ? await (async () => {
+        const [report, transactionsWindow, activeJourney] = await Promise.all([
+          getWorkCompletionReport(authedUser.id, { days: period }),
+          getFinanceTransactionsWindow(authedUser.id, authedUser.timezone),
+          db.userJourney.findFirst({
+            where: { userId: authedUser.id, status: { in: ["ACTIVE", "COMPLETED"] } },
+            orderBy: { joinedAt: "desc" },
+          }),
+        ]);
+        const disciplineHistory = activeJourney
+          ? await db.disciplineTransaction.findMany({
+              where: { journeyId: activeJourney.id },
+              select: { occurredAt: true, points: true },
+              orderBy: { occurredAt: "asc" },
+            })
+          : [];
+        return [report, transactionsWindow, activeJourney, disciplineHistory] as const;
+      })()
+    : [
+        demoWorkReport(),
+        demoFinance().transactionsWindow,
+        { timezone: user.timezone } as { timezone: string },
+        [{ occurredAt: new Date(), points: 58 }],
+      ];
 
   const href = (p: Period) => (p === 30 ? "/analytics" : `/analytics?period=${p}`);
   const periodLabel: Record<Period, string> = { 7: w.period7, 30: w.period30, 90: w.period90, 365: w.period365 };

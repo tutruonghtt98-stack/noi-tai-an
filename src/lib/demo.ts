@@ -2,7 +2,7 @@ import "server-only";
 import type { CurrentUser } from "@/lib/session";
 import type { getDashboard, HabitView, GoalView, GoalOption } from "@/lib/queries";
 import type { getJourneyDashboard } from "@/lib/journey-queries";
-import type { getAccessibleBoards } from "@/lib/work-queries";
+import type { getAccessibleBoards, getWorkCompletionReport } from "@/lib/work-queries";
 import type { getTodayVariableExpenses, FinanceDashboard, SerializedFinanceTransaction } from "@/lib/finance-queries";
 import { todayISO, toDbDate, addDays, type ISODate } from "@/lib/dates";
 
@@ -312,6 +312,31 @@ export function demoDepartments() {
       ],
     },
   };
+}
+
+/** Bộ dữ liệu cho /analytics. */
+export function demoWorkReport(): Awaited<ReturnType<typeof getWorkCompletionReport>> {
+  const today = todayISO();
+  const dailyCompletions = Array.from({ length: 30 }, (_, i) => {
+    const d = addDays(today, -(29 - i));
+    return { key: d, label: d.slice(5), value: Math.round(Math.random() * 3) };
+  });
+  return {
+    total: 24,
+    buckets: { early: 10, onTime: 9, late: 5, noDeadline: 0 },
+    onTimeRate: 0.79,
+    openCount: 6,
+    rows: [
+      { id: "dr-1", title: "Nộp báo cáo tháng", dueDate: toDbDate(today), completedAt: new Date(), bucket: "onTime" },
+      { id: "dr-2", title: "Chuẩn bị slide thuyết trình", dueDate: toDbDate(addDays(today, -1)), completedAt: new Date(), bucket: "early" },
+      { id: "dr-3", title: "Phản hồi email khách hàng", dueDate: toDbDate(addDays(today, -2)), completedAt: new Date(), bucket: "late" },
+    ],
+    dailyCompletions,
+    byTaskRate: [
+      { id: "db-1", label: "Nộp báo cáo tháng", value: 0.9, note: "9/10" },
+      { id: "db-2", label: "Chuẩn bị slide thuyết trình", value: 0.7, note: "7/10" },
+    ],
+  } as unknown as Awaited<ReturnType<typeof getWorkCompletionReport>>;
 }
 
 /** Bộ dữ liệu cho /habits. */
