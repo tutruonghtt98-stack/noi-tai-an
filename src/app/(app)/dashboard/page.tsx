@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Star, Target } from "lucide-react";
 import { getOptionalUser } from "@/lib/session";
-import { GuestTeaser } from "@/components/guest-teaser";
+import { demoUser, demoDashboard } from "@/lib/demo";
 import { getI18n } from "@/lib/i18n";
 import { fmt } from "@/lib/i18n/format";
 import { addDays, dayOfWeek, fromDbDate, hourInZone, isoInZone, startOfWeek, timeInZone, toDbDate, todayISO } from "@/lib/dates";
@@ -55,22 +55,30 @@ function CardHead({ title, href, label }: { title: string; href?: string; label?
 }
 
 export default async function DashboardPage() {
-  const user = await getOptionalUser();
+  const authedUser = await getOptionalUser();
   const { t, locale } = await getI18n();
-  if (!user) return <GuestTeaser t={t} />;
+  const user = authedUser ?? demoUser();
   const today = todayISO(user.timezone);
   const weekStart = startOfWeek(today, user.weekStartsOn);
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
-  const [d, weekTasks, boards, journey] = await Promise.all([
-    getDashboard(user, today),
-    db.task.findMany({
-      where: { userId: user.id, date: { gte: toDbDate(weekStart), lte: toDbDate(weekDays[6]!) } },
-      select: { id: true, title: true, date: true, startTime: true, estimateMin: true, status: true, goal: { select: { color: true } } },
-      orderBy: { startTime: "asc" },
-    }),
-    getAccessibleBoards(user.id),
-    getJourneyDashboard(user),
-  ]);
+  // Khách chưa đăng nhập: hiện ĐÚNG giao diện dashboard thật với dữ liệu minh hoạ (xem lib/demo.ts)
+  // thay vì truy vấn DB — mọi thao tác ghi vẫn tự redirect sang /login vì các action bên dưới
+  // đều tự requireUser() riêng.
+  const { d, weekTasks, boards, journey } = authedUser
+    ? await (async () => {
+        const [d, weekTasks, boards, journey] = await Promise.all([
+          getDashboard(authedUser, today),
+          db.task.findMany({
+            where: { userId: authedUser.id, date: { gte: toDbDate(weekStart), lte: toDbDate(weekDays[6]!) } },
+            select: { id: true, title: true, date: true, startTime: true, estimateMin: true, status: true, goal: { select: { color: true } } },
+            orderBy: { startTime: "asc" },
+          }),
+          getAccessibleBoards(authedUser.id),
+          getJourneyDashboard(authedUser),
+        ]);
+        return { d, weekTasks, boards, journey };
+      })()
+    : demoDashboard(today, weekDays);
 
   // Hạn chót bảng/thẻ Workspace rơi trong tuần hiện tại — hiện chung với lịch trình như một "việc" của ngày đó.
   const weekStartDate = weekDays[0]!;
