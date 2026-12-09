@@ -10,7 +10,7 @@ import { Modal } from "@/components/ui/modal";
 import { ProgressBar } from "@/components/ui/progress-ring";
 import { ColorPicker } from "@/components/habits";
 import { colorVar, inkVar, softVar } from "@/lib/colors";
-import type { GoalOption, GoalView } from "@/lib/queries";
+import type { GoalOption, GoalView, HabitOption } from "@/lib/queries";
 import { periodLabel } from "@/lib/goal-format";
 import { cn } from "@/lib/cn";
 import { useRouter } from "next/navigation";
@@ -77,11 +77,13 @@ export function GoalCard({ goal }: { goal: GoalView }) {
 
 export function NewGoalButton({
   options,
+  habitOptions,
   defaults,
   label,
   variant = "primary",
 }: {
   options: GoalOption[];
+  habitOptions: HabitOption[];
   defaults?: Partial<GoalInput>;
   label?: string;
   variant?: "primary" | "soft";
@@ -100,6 +102,7 @@ export function NewGoalButton({
         open={open}
         onClose={() => setOpen(false)}
         options={options}
+        habitOptions={habitOptions}
         initial={defaults}
         pending={pending}
         onSubmit={(data) =>
@@ -120,6 +123,7 @@ export function GoalForm({
   open,
   onClose,
   options,
+  habitOptions,
   initial,
   onSubmit,
   pending,
@@ -128,6 +132,7 @@ export function GoalForm({
   open: boolean;
   onClose: () => void;
   options: GoalOption[];
+  habitOptions: HabitOption[];
   initial?: Partial<GoalInput>;
   onSubmit: (d: GoalInput) => void;
   pending?: boolean;
@@ -149,6 +154,8 @@ export function GoalForm({
     color: (initial?.color as string) ?? "ochre",
     weekStart: (initial?.weekStart as string) ?? thisWeekStart(),
   });
+  const [habitIds, setHabitIds] = useState<string[]>((initial?.habitIds as string[]) ?? []);
+  const toggleHabitId = (id: string) => setHabitIds((xs) => (xs.includes(id) ? xs.filter((x) => x !== id) : [...xs, id]));
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }));
   const rank: Record<Horizon, number> = { YEAR: 0, QUARTER: 1, MONTH: 2, WEEK: 3 };
   const parents = options.filter((o) => o.id !== selfId && rank[o.horizon] < rank[f.horizon]);
@@ -166,6 +173,7 @@ export function GoalForm({
             targetValue: f.targetValue === "" ? null : Number(f.targetValue),
             dueDate: f.dueDate || null,
             color: f.color as "ochre",
+            habitIds,
           });
         }}
       >
@@ -282,6 +290,35 @@ export function GoalForm({
           <ColorPicker value={f.color} onChange={(c) => set("color", c)} label={t.goals.fields.color} />
         </div>
 
+        <fieldset className="field">
+          <legend className="label mb-1.5">{t.goals.linkedHabits}</legend>
+          <p className="mb-2 text-xs text-muted">{t.goals.habitsHint}</p>
+          {habitOptions.length === 0 ? (
+            <p className="text-sm text-muted">{t.goals.habitsEmpty}</p>
+          ) : (
+            <div className="flex flex-wrap gap-1.5">
+              {habitOptions.map((h) => {
+                const linkedElsewhere = h.goalId && h.goalId !== selfId && !habitIds.includes(h.id);
+                return (
+                  <button
+                    key={h.id}
+                    type="button"
+                    aria-pressed={habitIds.includes(h.id)}
+                    onClick={() => toggleHabitId(h.id)}
+                    className={cn(
+                      "cursor-pointer rounded-full px-3 py-2 text-sm font-medium transition-colors",
+                      habitIds.includes(h.id) ? "bg-ink text-bg" : "bg-surface-2 text-ink-2 hover:bg-surface-3",
+                    )}
+                  >
+                    {h.name}
+                    {linkedElsewhere && <span className="ml-1 text-xs text-muted">({fmt(t.goals.habitLinkedElsewhere, { goal: h.goal!.title })})</span>}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </fieldset>
+
         <div className="mt-2 flex justify-end gap-2">
           <button type="button" className="btn btn-ghost" onClick={onClose}>
             {t.common.cancel}
@@ -300,9 +337,11 @@ export function GoalForm({
 export function GoalControls({
   goal,
   options,
+  habitOptions,
 }: {
   goal: GoalView & { description?: string | null };
   options: GoalOption[];
+  habitOptions: HabitOption[];
 }) {
   const { t } = useI18n();
   const { exec, pending } = useAction();
@@ -341,6 +380,7 @@ export function GoalControls({
         open={edit}
         onClose={() => setEdit(false)}
         options={options}
+        habitOptions={habitOptions}
         selfId={goal.id}
         pending={pending}
         initial={{
@@ -356,6 +396,7 @@ export function GoalControls({
           unit: goal.unit ?? "",
           dueDate: goal.dueDate ?? "",
           color: goal.color as "ochre",
+          habitIds: habitOptions.filter((h) => h.goalId === goal.id).map((h) => h.id),
         }}
         onSubmit={(d) => exec(() => updateGoal(goal.id, d), { success: t.common.saved, onSuccess: () => setEdit(false) })}
       />

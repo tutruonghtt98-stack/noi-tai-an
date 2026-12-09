@@ -40,6 +40,7 @@ const goalSchema = z
       .nullable()
       .transform((v) => (v && isValidISO(v) ? toDbDate(v) : null)),
     color: z.enum(["ochre", "jade", "mist", "rose"]).default("ochre"),
+    habitIds: z.array(z.string()).max(50).default([]),
   })
   .transform((g) => {
     // Cột mốc tuần: năm/quý/tháng suy ra từ ngày đầu tuần
@@ -65,18 +66,29 @@ async function assertParent(userId: string, parentId: string | null, selfId?: st
   if (!p) throw new UserError("NOT_FOUND");
 }
 
+/** Gắn đúng tập thói quen đã chọn vào mục tiêu — gỡ mọi thói quen đang gắn trước đó rồi gắn lại
+ * danh sách mới, nên một thói quen luôn thuộc tối đa một mục tiêu tại một thời điểm. */
+async function syncGoalHabits(userId: string, goalId: string, habitIds: string[]) {
+  await db.habit.updateMany({ where: { userId, goalId }, data: { goalId: null } });
+  if (habitIds.length) {
+    await db.habit.updateMany({ where: { userId, id: { in: habitIds }, archivedAt: null }, data: { goalId } });
+  }
+}
+
 export async function createGoal(input: GoalInput) {
   return run(async () => {
     const user = await requireUser();
-    const data = goalSchema.parse(input);
+    const { habitIds, ...goalData } = goalSchema.parse(input);
     const active = await db.goal.count({ where: { userId: user.id, status: "ACTIVE" } });
     const limit = limitsFor(user).activeGoals;
     if (active >= limit) throw new PlanLimitError("activeGoals");
-    await assertParent(user.id, data.parentId);
-    const goal = await db.goal.create({ data: { ...data, userId: user.id } });
+    await assertParent(user.id, goalData.parentId);
+    const goal = await db.goal.create({ data: { ...goalData, userId: user.id } });
+    await syncGoalHabits(user.id, goal.id, habitIds);
     after(() => syncBadges(user.id));
     revalidatePath("/goals");
     revalidatePath("/dashboard");
+    revalidatePath("/habits");
     return { id: goal.id };
   });
 }
@@ -84,12 +96,14 @@ export async function createGoal(input: GoalInput) {
 export async function updateGoal(id: string, input: GoalInput) {
   return run(async () => {
     const user = await requireUser();
-    const data = goalSchema.parse(input);
-    await assertParent(user.id, data.parentId, id);
-    const res = await db.goal.updateMany({ where: { id, userId: user.id }, data });
+    const { habitIds, ...goalData } = goalSchema.parse(input);
+    await assertParent(user.id, goalData.parentId, id);
+    const res = await db.goal.updateMany({ where: { id, userId: user.id }, data: goalData });
     if (!res.count) throw new UserError("NOT_FOUND");
+    await syncGoalHabits(user.id, id, habitIds);
     revalidatePath("/goals", "layout");
     revalidatePath("/dashboard");
+    revalidatePath("/habits");
   });
 }
 

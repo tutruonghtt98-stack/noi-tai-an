@@ -1,6 +1,6 @@
 import "server-only";
 import type { CurrentUser } from "@/lib/session";
-import type { getDashboard, HabitView, GoalView, GoalOption } from "@/lib/queries";
+import type { getDashboard, HabitView, GoalView, GoalOption, HabitOption } from "@/lib/queries";
 import type { getJourneyDashboard } from "@/lib/journey-queries";
 import type { getAccessibleBoards, getWorkCompletionReport } from "@/lib/work-queries";
 import type { getTodayVariableExpenses, FinanceDashboard, SerializedFinanceTransaction } from "@/lib/finance-queries";
@@ -161,6 +161,11 @@ export function demoGoalOptions(): GoalOption[] {
     { id: "dg-2", title: "Chạy 5km không nghỉ", horizon: "QUARTER", year: new Date().getFullYear(), quarter: 1, month: null, weekStart: null },
     { id: "dg-3", title: "Tiết kiệm 20 triệu", horizon: "MONTH", year: new Date().getFullYear(), quarter: null, month: 1, weekStart: null },
   ] as unknown as GoalOption[];
+}
+
+/** Danh sách thói quen (dạng option) cho ô chọn "Thói quen hỗ trợ" trong form mục tiêu. */
+export function demoHabitOptions(): HabitOption[] {
+  return demoHabits().map((h) => ({ id: h.id, name: h.name, color: h.color, goalId: null, goal: null })) as unknown as HabitOption[];
 }
 
 /** Bộ dữ liệu cho /goals — một mục tiêu mỗi cấp kỳ hạn để phần nhóm theo kỳ có nội dung. */

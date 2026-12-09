@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
 import { fmt } from "@/lib/i18n/format";
 import { fromDbDate, todayISO } from "@/lib/dates";
-import { getGoalDetail, getGoalOptions } from "@/lib/queries";
+import { getGoalDetail, getGoalOptions, getHabitOptions } from "@/lib/queries";
 import { GoalCard, GoalControls, GoalValue, NewGoalButton } from "@/components/goals";
 import { periodLabel } from "@/lib/goal-format";
 import { ProgressRing } from "@/components/ui/progress-ring";
@@ -25,7 +25,7 @@ export default async function GoalDetailPage({ params }: { params: Promise<{ id:
   const user = await requireUser();
   const { t } = await getI18n();
   const { id } = await params;
-  const [data, options] = await Promise.all([getGoalDetail(user, id), getGoalOptions(user)]);
+  const [data, options, habitOptions] = await Promise.all([getGoalDetail(user, id), getGoalOptions(user), getHabitOptions(user)]);
   if (!data) notFound();
   const { goal, view, children } = data;
   const today = todayISO(user.timezone);
@@ -61,7 +61,7 @@ export default async function GoalDetailPage({ params }: { params: Promise<{ id:
             )}
             {goal.why && <p className="mt-3 max-w-2xl text-lg text-ink-2">“{goal.why}”</p>}
           </div>
-          <GoalControls goal={view} options={options} />
+          <GoalControls goal={view} options={options} habitOptions={habitOptions} />
         </div>
         {goal.targetValue != null && (
           <div className="mt-6 border-t border-line pt-5">
@@ -116,6 +116,7 @@ export default async function GoalDetailPage({ params }: { params: Promise<{ id:
                 </h2>
                 <NewGoalButton
                   options={options}
+                  habitOptions={habitOptions}
                   variant="soft"
                   label={t.common.add}
                   defaults={{ horizon: childHorizon, year: goal.year, quarter: goal.quarter, month: goal.month, parentId: goal.id, color: goal.color as "ochre" }}

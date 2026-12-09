@@ -3,14 +3,14 @@ import Link from "next/link";
 import { Target } from "lucide-react";
 import { getOptionalUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
-import { getGoalOptions, getGoals, type GoalView } from "@/lib/queries";
+import { getGoalOptions, getGoals, getHabitOptions, type GoalView } from "@/lib/queries";
 import { GoalCard, NewGoalButton } from "@/components/goals";
 import { periodLabel } from "@/lib/goal-format";
 import { PageHeader } from "@/components/page-header";
 import { Empty } from "@/components/ui/empty";
 import { SegmentLinks } from "@/components/ui/segment-links";
 import { todayISO } from "@/lib/dates";
-import { demoUser, demoGoals, demoGoalOptions } from "@/lib/demo";
+import { demoUser, demoGoals, demoGoalOptions, demoHabitOptions } from "@/lib/demo";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -31,9 +31,9 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
   const year = Number(sp.y) || currentYear;
   const horizon = HORIZONS.includes(sp.h as H) ? (sp.h as H) : undefined;
 
-  const [goals, options] = authedUser
-    ? await Promise.all([getGoals(authedUser, { year, horizon }), getGoalOptions(authedUser)])
-    : [demoGoals(year).filter((g) => !horizon || g.horizon === horizon), demoGoalOptions()];
+  const [goals, options, habitOptions] = authedUser
+    ? await Promise.all([getGoals(authedUser, { year, horizon }), getGoalOptions(authedUser), getHabitOptions(authedUser)])
+    : [demoGoals(year).filter((g) => !horizon || g.horizon === horizon), demoGoalOptions(), demoHabitOptions()];
 
   // Nhóm theo kỳ: Năm → từng Quý → từng Tháng
   const groups = new Map<string, GoalView[]>();
@@ -45,7 +45,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHeader title={t.goals.title} subtitle={t.goals.subtitle} action={<NewGoalButton options={options} defaults={{ horizon: horizon ?? "YEAR", year }} />} />
+      <PageHeader title={t.goals.title} subtitle={t.goals.subtitle} action={<NewGoalButton options={options} habitOptions={habitOptions} defaults={{ horizon: horizon ?? "YEAR", year }} />} />
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <SegmentLinks
@@ -65,7 +65,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
       {goals.length === 0 ? (
         <div className="card">
           <Empty icon={Target} text={t.goals.empty}>
-            <NewGoalButton options={options} defaults={{ horizon: horizon ?? "YEAR", year }} label={t.goals.emptyCta} />
+            <NewGoalButton options={options} habitOptions={habitOptions} defaults={{ horizon: horizon ?? "YEAR", year }} label={t.goals.emptyCta} />
           </Empty>
         </div>
       ) : (
