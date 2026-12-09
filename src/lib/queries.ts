@@ -144,6 +144,15 @@ export async function getGoalOptions(user: CurrentUser) {
 }
 export type GoalOption = Awaited<ReturnType<typeof getGoalOptions>>[number];
 
+export async function getHabitOptions(user: CurrentUser) {
+  return db.habit.findMany({
+    where: { userId: user.id, archivedAt: null },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    select: { id: true, name: true, color: true, goalId: true, goal: { select: { id: true, title: true } } },
+  });
+}
+export type HabitOption = Awaited<ReturnType<typeof getHabitOptions>>[number];
+
 export async function getGoalDetail(user: CurrentUser, id: string) {
   const goal = await db.goal.findFirst({
     where: { id, userId: user.id },
