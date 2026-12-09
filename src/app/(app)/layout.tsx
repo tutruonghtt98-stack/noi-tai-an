@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
-import { requireUser } from "@/lib/session";
+import { LogIn } from "lucide-react";
+import { getOptionalUser } from "@/lib/session";
 import { effectivePlan } from "@/lib/plan";
 import { dictionaries } from "@/lib/i18n";
 import { I18nProvider } from "@/lib/i18n/client";
@@ -22,28 +23,34 @@ import { getSupportUrl } from "@/lib/app-settings";
 export const instant = false;
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const [user, cookieStore, supportUrl] = await Promise.all([requireUser(), cookies(), getSupportUrl()]);
-  const name = user.name ?? user.email ?? "Bạn";
-  const plan = effectivePlan(user);
+  // Khách chưa đăng nhập vẫn xem được khung (app) — vd. /dashboard ở chế độ rỗng/demo — các
+  // trang riêng lẻ vẫn tự requireUser() để chặn truy cập nếu cần.
+  const [user, cookieStore, supportUrl] = await Promise.all([getOptionalUser(), cookies(), getSupportUrl()]);
+  const name = user?.name ?? user?.email ?? "Bạn";
+  const plan = user ? effectivePlan(user) : "FREE";
   const sidebarOpen = cookieStore.get("sidebar_state")?.value !== "false";
-  const locale = user.locale === "en" ? "en" : "vi";
+  const locale = user?.locale === "en" ? "en" : "vi";
+  const t = dictionaries[locale];
 
   return (
     <SidebarProvider defaultOpen={sidebarOpen}>
       {/* Root layout prerender tĩnh với theme/accent/density mặc định (ẩn danh) —
           bù lại tuỳ chỉnh thật của người dùng ngay trên <html> trước khi vẽ. */}
-      <PreferenceSync theme={user.theme.toLowerCase()} accent={user.accent} density={user.density} />
-      <I18nProvider value={{ t: dictionaries[locale], locale }}>
+      {user && <PreferenceSync theme={user.theme.toLowerCase()} accent={user.accent} density={user.density} />}
+      <I18nProvider value={{ t, locale }}>
         <Sidebar
           name={name}
-          image={user.image}
+          image={user?.image ?? null}
           plan={plan}
-          isAdmin={user.role === "ADMIN"}
+          isAdmin={user?.role === "ADMIN"}
+          loggedIn={!!user}
           supportUrl={supportUrl}
           notificationSlot={
-            <Suspense fallback={<NotificationBellFallback />}>
-              <NotificationBellSlot userId={user.id} placement="above" />
-            </Suspense>
+            user ? (
+              <Suspense fallback={<NotificationBellFallback />}>
+                <NotificationBellSlot userId={user.id} placement="above" />
+              </Suspense>
+            ) : null
           }
         />
         <div className="min-w-0 flex-1">
@@ -53,14 +60,24 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                 <Logo />
               </Link>
               <div className="flex items-center gap-2 rounded-full bg-surface p-1.5 shadow-card">
-                <Suspense fallback={null}>
-                  <HeaderGroupmatesSlot userId={user.id} />
-                </Suspense>
-                <Suspense fallback={<NotificationBellFallback />}>
-                  <NotificationBellSlot userId={user.id} />
-                </Suspense>
-                <ThemeToggle />
-                <UserMenu name={name} image={user.image} plan={plan} isAdmin={user.role === "ADMIN"} />
+                {user && (
+                  <>
+                    <Suspense fallback={null}>
+                      <HeaderGroupmatesSlot userId={user.id} />
+                    </Suspense>
+                    <Suspense fallback={<NotificationBellFallback />}>
+                      <NotificationBellSlot userId={user.id} />
+                    </Suspense>
+                  </>
+                )}
+                <ThemeToggle loggedIn={!!user} />
+                {user ? (
+                  <UserMenu name={name} image={user.image} plan={plan} isAdmin={user.role === "ADMIN"} />
+                ) : (
+                  <Link href="/login" className="btn btn-soft btn-sm">
+                    <LogIn className="size-4" aria-hidden /> {t.auth.signIn}
+                  </Link>
+                )}
               </div>
             </header>
             <main id="main" className="mt-3 md:mt-6">

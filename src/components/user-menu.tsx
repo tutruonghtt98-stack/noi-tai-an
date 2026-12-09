@@ -104,8 +104,9 @@ export function UserMenu({
   );
 }
 
-/** Đổi nhanh sáng/tối. Đồng bộ ngay trên <html> rồi lưu vào hồ sơ. */
-export function ThemeToggle() {
+/** Đổi nhanh sáng/tối. Đồng bộ ngay trên <html> rồi lưu vào hồ sơ — khách chưa đăng nhập chỉ
+ * đổi tại chỗ (cookie), không gọi server action vì setTheme() yêu cầu đăng nhập. */
+export function ThemeToggle({ loggedIn = true }: { loggedIn?: boolean }) {
   const { t } = useI18n();
   const [, start] = useTransition();
   const toggle = () => {
@@ -115,6 +116,10 @@ export function ThemeToggle() {
       current === "dark" || (current === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
     const next = dark ? "LIGHT" : "DARK";
     root.dataset.theme = next.toLowerCase();
+    if (!loggedIn) {
+      document.cookie = `theme=${next}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+      return;
+    }
     start(async () => {
       await setTheme(next);
     });

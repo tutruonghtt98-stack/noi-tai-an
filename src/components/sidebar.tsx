@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode } from "react";
-import { ChevronsLeft, ChevronsRight, Sparkles, Settings, LifeBuoy } from "lucide-react";
+import { ChevronsLeft, ChevronsRight, Sparkles, Settings, LifeBuoy, LogIn } from "lucide-react";
 import { Effects } from "@animate-ui/react/primitives/effects/effect";
 import { cn } from "@/lib/cn";
 import { useI18n } from "@/lib/i18n/client";
@@ -30,6 +30,7 @@ export function Sidebar({
   image,
   plan,
   isAdmin,
+  loggedIn = true,
   supportUrl,
   notificationSlot,
 }: {
@@ -37,6 +38,7 @@ export function Sidebar({
   image: string | null;
   plan: string;
   isAdmin: boolean;
+  loggedIn?: boolean;
   supportUrl: string;
   notificationSlot: ReactNode;
 }) {
@@ -93,6 +95,16 @@ export function Sidebar({
 
       <SidebarFooter>
         <SidebarMenu>
+          {!loggedIn && (
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild tooltip={t.auth.signIn} className="text-accent-ink">
+                <Link href="/login">
+                  <LogIn aria-hidden />
+                  <span>{t.auth.signIn}</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
           <SidebarMenuItem>
             <SidebarMenuButton asChild tooltip={t.nav.support}>
               <a href={supportUrl} target="_blank" rel="noopener noreferrer">
@@ -122,9 +134,9 @@ export function Sidebar({
         <div className={cn("mt-1 flex items-center gap-2", collapsed ? "flex-col" : "justify-between")}>
           <div className={cn("flex items-center gap-1", collapsed && "flex-col")}>
             {notificationSlot}
-            <ThemeToggle />
+            <ThemeToggle loggedIn={loggedIn} />
           </div>
-          <UserMenu name={name} image={image} plan={plan} isAdmin={isAdmin} placement="above" />
+          {loggedIn && <UserMenu name={name} image={image} plan={plan} isAdmin={isAdmin} placement="above" />}
         </div>
       </SidebarFooter>
     </SidebarRoot>
