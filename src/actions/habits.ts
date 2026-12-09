@@ -126,6 +126,23 @@ export async function toggleHabit(habitId: string, date: ISODate) {
     } else if (!nowDone && wasDone) {
       await db.journeyXPTransaction.deleteMany({ where: { idempotencyKey: xpKey } });
     }
+    // Thói quen gắn với mục tiêu — mỗi lần hoàn thành/bỏ hoàn thành hôm nay cộng/trừ 1 vào
+    // Chỉ số đích của mục tiêu, giống cách setGoalValue() tự hoàn thành khi chạm chỉ tiêu.
+    if (habit.goalId && nowDone !== wasDone) {
+      const delta = nowDone ? 1 : -1;
+      await db.$transaction(async (tx) => {
+        const goal = await tx.goal.findUnique({ where: { id: habit.goalId! }, select: { currentValue: true, targetValue: true, status: true } });
+        if (!goal) return;
+        const nextValue = Math.max(0, goal.currentValue + delta);
+        const reached = goal.targetValue != null && nextValue >= goal.targetValue;
+        await tx.goal.update({
+          where: { id: habit.goalId! },
+          data: { currentValue: nextValue, ...(reached && goal.status === "ACTIVE" ? { status: "COMPLETED", completedAt: new Date() } : {}) },
+        });
+      });
+      revalidatePath("/goals", "layout");
+      revalidatePath("/dashboard");
+    }
     touch();
     after(async () => {
       await syncBadges(user.id);
