@@ -20,10 +20,10 @@ export function FeaturedBook({ book }: { book: Book }) {
           </div>
         )}
       </div>
-      <div className="flex flex-col items-start justify-center text-left">
+      <div className="flex w-full flex-col items-start justify-center text-left">
         <p className="text-xs font-semibold uppercase tracking-[0.3em] text-accent">Sách tiêu biểu</p>
         <h3 className="mt-3 text-2xl font-semibold sm:text-3xl">{book.title}</h3>
-        {book.description && <p className="mt-4 max-w-lg text-white/70">{book.description}</p>}
+        {book.description && <p className="mt-4 w-full text-white/70">{book.description}</p>}
         <a
           href={book.linkUrl}
           target="_blank"
