@@ -14,10 +14,20 @@ const AeroShards = dynamic(() => import("@/components/backgrounds/aero-shards"),
 export function ShardBackground({ position = "fixed" }: { position?: "fixed" | "absolute" }) {
   const [reduced, setReduced] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => setReduced(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    // Trên điện thoại, hiệu ứng chạy để tĩnh (không bay lượn) để đỡ tốn pin/GPU.
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setIsMobile(mq.matches);
     sync();
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
@@ -33,8 +43,8 @@ export function ShardBackground({ position = "fixed" }: { position?: "fixed" | "
           shardColor="#B8945A"
           accentColor="#E0A93A"
           backgroundColor="transparent"
-          paused={reduced}
-          intro={!reduced}
+          paused={reduced || isMobile}
+          intro={!reduced && !isMobile}
           onError={() => setFailed(true)}
         />
       )}
