@@ -42,7 +42,7 @@ function s3() {
   return client;
 }
 
-export type UploadPurpose = "posts" | "avatars";
+export type UploadPurpose = "posts" | "avatars" | "books";
 
 export function newKey(userId: string, contentType: string, purpose: UploadPurpose = "posts") {
   const rand = crypto.randomUUID().replace(/-/g, "");
@@ -51,7 +51,7 @@ export function newKey(userId: string, contentType: string, purpose: UploadPurpo
 }
 
 export const ownsKey = (userId: string, key: string, purpose?: UploadPurpose) =>
-  (purpose ? [purpose] : ["posts", "avatars"]).some((p) => key.startsWith(`${p}/${userId}/`)) &&
+  (purpose ? [purpose] : ["posts", "avatars", "books"]).some((p) => key.startsWith(`${p}/${userId}/`)) &&
   /^[a-z0-9/\-.]+$/i.test(key) &&
   !key.includes("..");
 

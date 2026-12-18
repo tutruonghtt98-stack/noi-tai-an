@@ -1,0 +1,38 @@
+/* eslint-disable @next/next/no-img-element */
+import { ArrowUpRight, BookOpen } from "lucide-react";
+
+type Book = {
+  title: string;
+  description: string | null;
+  linkUrl: string;
+  imageUrl: string | null;
+};
+
+export function FeaturedBook({ book }: { book: Book }) {
+  return (
+    <div className="mx-auto flex max-w-5xl flex-col items-center gap-10 rounded-3xl border border-white/15 bg-white/[0.06] p-6 backdrop-blur-xl sm:p-10 md:flex-row md:items-stretch md:gap-14">
+      <div className="aspect-[3/4] w-48 shrink-0 overflow-hidden rounded-2xl bg-white/5 shadow-[0_30px_80px_-30px_rgb(0_0_0/0.8)] sm:w-56">
+        {book.imageUrl ? (
+          <img src={book.imageUrl} alt={book.title} className="h-full w-full object-cover" />
+        ) : (
+          <div className="grid h-full w-full place-items-center text-white/30">
+            <BookOpen className="size-12" aria-hidden />
+          </div>
+        )}
+      </div>
+      <div className="flex flex-col items-start justify-center text-left">
+        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-accent">Sách tiêu biểu</p>
+        <h3 className="mt-3 text-2xl font-semibold sm:text-3xl">{book.title}</h3>
+        {book.description && <p className="mt-4 max-w-lg text-white/70">{book.description}</p>}
+        <a
+          href={book.linkUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn btn-primary mt-7"
+        >
+          Mua ngay <ArrowUpRight className="size-4" aria-hidden />
+        </a>
+      </div>
+    </div>
+  );
+}

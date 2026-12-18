@@ -7,7 +7,7 @@ import { getI18n } from "@/lib/i18n";
 import { googleEnabled } from "@/auth";
 import { signInGoogle } from "@/actions/auth";
 import { LocaleSwitch } from "./locale-switch";
-import { LoginBackground } from "./login-background";
+import { ShardBackground } from "@/components/backgrounds/shard-background";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -36,7 +36,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     // Nền AeroShards phủ toàn trang; mọi chữ màu trắng cố định (không đổi theo theme) để nổi trên nền tối.
     <div className="relative isolate grid min-h-dvh grid-cols-1 text-white [color-scheme:dark] lg:grid-cols-[1.1fr_1fr]">
-      <LoginBackground />
+      <ShardBackground />
       {/* Bảng thương hiệu */}
       <section className="pointer-events-none relative hidden p-12 lg:flex lg:flex-col lg:justify-between">
         <div className="relative">

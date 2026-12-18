@@ -5,8 +5,13 @@ import { useEffect, useState } from "react";
 // Chỉ tải trên trình duyệt: hiệu ứng dùng WebGPU, không render được phía server.
 const AeroShards = dynamic(() => import("@/components/backgrounds/aero-shards"), { ssr: false });
 
-/** Nền động toàn trang đăng nhập. Máy không hỗ trợ WebGPU vẫn thấy nền tối + quầng sáng tĩnh. */
-export function LoginBackground() {
+/**
+ * Nền động (đăng nhập, landing...). Máy không hỗ trợ WebGPU vẫn thấy nền tối + quầng sáng tĩnh.
+ * `position="fixed"` (mặc định) phủ toàn khung nhìn — dùng cho trang chỉ có một màn hình (đăng nhập).
+ * `position="absolute"` chỉ phủ khung cha gần nhất có `position: relative` — dùng khi nền chỉ nằm
+ * trong một section (vd. phần hero của landing page) chứ không tràn xuống các section bên dưới.
+ */
+export function ShardBackground({ position = "fixed" }: { position?: "fixed" | "absolute" }) {
   const [reduced, setReduced] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -19,7 +24,7 @@ export function LoginBackground() {
   }, []);
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#0c0b0a]">
+    <div aria-hidden className={`pointer-events-none ${position} inset-0 -z-10 overflow-hidden bg-[#0c0b0a]`}>
       {/* Quầng sáng tĩnh — luôn có, làm nền dự phòng */}
       <div className="absolute -right-40 -top-40 size-[36rem] rounded-full bg-[#c08a1f] opacity-20 blur-3xl" />
       <div className="absolute -bottom-48 -left-24 size-[28rem] rounded-full bg-[#22996a] opacity-10 blur-3xl" />

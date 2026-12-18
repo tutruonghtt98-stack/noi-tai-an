@@ -534,6 +534,24 @@ model AppSetting {
   updatedAt       DateTime @updatedAt
 }
 
+// Sách bán ngoài (affiliate/shop riêng) — hiển thị dạng ô liên kết trên landing page,
+// quản lý ở /admin/books. Không phải đơn hàng trong hệ thống, chỉ là thẻ liên kết ra ngoài.
+model Book {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  imageKey    String?
+  imageUrl    String?
+  linkUrl     String
+  order       Int      @default(0)
+  visible     Boolean  @default(true)
+  featured    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([visible, order])
+}
+
 model Order {
   id          String       @id @default(cuid())
   code        String       @unique // mã nội dung chuyển khoản, VD: NTA8F3K2Q
