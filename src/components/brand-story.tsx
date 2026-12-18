@@ -77,11 +77,6 @@ export function BrandStory() {
             Sức mạnh đến từ bên trong
           </h2>
           <p className="mt-8 text-balance text-lg leading-relaxed text-white/70 sm:text-xl">
-            Có những sức mạnh không thể nhìn thấy bằng mắt. Có những giá trị không được đo đếm bằng tiền
-            bạc, địa vị hay sự công nhận của người khác. Và có những cuộc chiến lớn nhất trong cuộc đời
-            không diễn ra ở thế giới bên ngoài, mà diễn ra ngay bên trong mỗi con người.
-          </p>
-          <p className="mt-6 text-balance leading-relaxed text-white/60">
             Chúng ta thường dành rất nhiều thời gian để tìm kiếm thành công, chờ đợi động lực, mong muốn
             được công nhận và cố gắng trở thành hình mẫu mà xã hội kỳ vọng. Nhưng đôi khi, điều chúng ta
             thực sự cần không phải là chạy nhanh hơn người khác, mà là hiểu rõ chính mình, chiến thắng
@@ -161,11 +156,6 @@ export function BrandStory() {
             Bởi một cuốn sách có thể thay đổi cách bạn suy nghĩ. Một bài học có thể khiến bạn nhìn nhận
             cuộc sống theo một góc độ khác. Nhưng chỉ có hành động và sự kiên trì mới thực sự tạo nên một
             con người mới.
-          </p>
-          <p className="mt-6 text-balance leading-relaxed text-white/60">
-            Sốp không mong muốn trở thành nơi chỉ mang đến cho bạn những cảm xúc tích cực nhất thời. Điều
-            hướng đến là khơi gợi suy ngẫm, thúc đẩy hành động và giúp mỗi người tìm thấy động lực để tự
-            thay đổi cuộc đời mình.
           </p>
         </Panel>
 
