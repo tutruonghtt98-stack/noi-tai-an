@@ -29,7 +29,7 @@ export function BookGrid({ books }: { books: Book[] }) {
             rel="noopener noreferrer"
             className="group flex flex-col overflow-hidden rounded-2xl border border-white/15 bg-white/[0.07] text-left backdrop-blur-xl transition-colors hover:border-white/30 hover:bg-white/[0.12]"
           >
-            <div className="aspect-[3/4] w-full overflow-hidden bg-white/5">
+            <div className="aspect-square w-full overflow-hidden bg-white/5">
               {b.imageUrl ? (
                 <img
                   src={b.imageUrl}

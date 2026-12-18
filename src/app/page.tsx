@@ -179,7 +179,7 @@ function BookGridFallback() {
   return (
     <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
       {Array.from({ length: 8 }).map((_, i) => (
-        <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl border border-white/10 bg-white/[0.05]" />
+        <div key={i} className="aspect-square animate-pulse rounded-2xl border border-white/10 bg-white/[0.05]" />
       ))}
     </div>
   );
