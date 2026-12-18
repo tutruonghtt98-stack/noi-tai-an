@@ -13,7 +13,7 @@ export function FeaturedBook({ book, reverse = false }: { book: Book; reverse?: 
     <div
       className={`mx-auto flex max-w-6xl flex-col items-center gap-10 rounded-3xl border border-white/15 bg-white/[0.06] p-6 backdrop-blur-xl sm:p-10 md:items-stretch md:gap-14 ${reverse ? "md:flex-row-reverse" : "md:flex-row"}`}
     >
-      <div className="aspect-square w-full self-start overflow-hidden rounded-2xl bg-white/5 shadow-[0_30px_80px_-30px_rgb(0_0_0/0.8)] sm:w-72 md:w-48 md:shrink-0 lg:w-56">
+      <div className="aspect-square w-full self-start overflow-hidden rounded-2xl bg-white/5 shadow-[0_30px_80px_-30px_rgb(0_0_0/0.8)] sm:w-72 md:w-64 md:shrink-0 lg:w-80">
         {book.imageUrl ? (
           <img src={book.imageUrl} alt={book.title} className="h-full w-full object-cover" />
         ) : (
