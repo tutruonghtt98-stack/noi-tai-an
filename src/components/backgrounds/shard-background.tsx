@@ -35,18 +35,22 @@ export function ShardBackground({ position = "fixed" }: { position?: "fixed" | "
 
   return (
     <div aria-hidden className={`pointer-events-none ${position} inset-0 -z-10 overflow-hidden bg-[#0c0b0a]`}>
-      {/* Quầng sáng tĩnh — luôn có, làm nền dự phòng */}
-      <div className="absolute -right-40 -top-40 size-[36rem] rounded-full bg-[#c08a1f] opacity-20 blur-3xl" />
-      <div className="absolute -bottom-48 -left-24 size-[28rem] rounded-full bg-[#22996a] opacity-10 blur-3xl" />
-      {!failed && (
-        <AeroShards
-          shardColor="#B8945A"
-          accentColor="#E0A93A"
-          backgroundColor="transparent"
-          paused={reduced || isMobile}
-          intro={!reduced && !isMobile}
-          onError={() => setFailed(true)}
-        />
+      {/* Trên điện thoại: chỉ để nền đen, không hiển thị hiệu ứng mảnh ghép hay quầng sáng. */}
+      {!isMobile && (
+        <>
+          <div className="absolute -right-40 -top-40 size-[36rem] rounded-full bg-[#c08a1f] opacity-20 blur-3xl" />
+          <div className="absolute -bottom-48 -left-24 size-[28rem] rounded-full bg-[#22996a] opacity-10 blur-3xl" />
+          {!failed && (
+            <AeroShards
+              shardColor="#B8945A"
+              accentColor="#E0A93A"
+              backgroundColor="transparent"
+              paused={reduced}
+              intro={!reduced}
+              onError={() => setFailed(true)}
+            />
+          )}
+        </>
       )}
       {/* Lớp tối nhẹ để chữ trắng luôn đủ tương phản */}
       <div className="pointer-events-none absolute inset-0 bg-black/35" />
