@@ -35,12 +35,18 @@ export function ProductShowcase() {
       </div>
 
       <div className="mt-8">
-        <img
-          key={current.key}
-          src={current.src}
-          alt={`Màn hình ${current.label}`}
-          className="w-full rounded-xl border border-white/10 shadow-[0_30px_80px_-30px_rgb(0_0_0/0.8)]"
-        />
+        {/* Mockup laptop: viền màn hình + đế máy, ảnh chụp thật nằm trong khung màn hình. */}
+        <div className="mx-auto w-full max-w-3xl">
+          <div className="rounded-t-2xl border border-white/10 bg-[#1b1a18] p-2.5 shadow-[0_30px_80px_-30px_rgb(0_0_0/0.8)] sm:p-3">
+            <div className="overflow-hidden rounded-lg bg-black">
+              <img key={current.key} src={current.src} alt={`Màn hình ${current.label}`} className="w-full" />
+            </div>
+          </div>
+          <div className="relative h-4 rounded-b-xl bg-gradient-to-b from-[#2a2724] to-[#161412] sm:h-5">
+            <div className="absolute left-1/2 top-0 h-1 w-24 -translate-x-1/2 rounded-b-md bg-black/40 sm:w-32" />
+          </div>
+          <div className="mx-auto h-1.5 w-[88%] rounded-b-2xl bg-[#100f0d] shadow-[0_18px_30px_-12px_rgb(0_0_0/0.6)]" />
+        </div>
       </div>
     </div>
   );
