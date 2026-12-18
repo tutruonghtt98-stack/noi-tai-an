@@ -37,11 +37,8 @@ export async function createBook(input: z.input<typeof bookSchema>) {
       if (!ownsKey(admin.id, d.imageKey, "books") || !(await verifyUploaded(d.imageKey))) throw new UserError("BAD_IMAGE");
       imageUrl = publicUrlFor(d.imageKey);
     }
-    await db.$transaction(async (tx) => {
-      if (d.featured) await tx.book.updateMany({ where: { featured: true }, data: { featured: false } });
-      await tx.book.create({
-        data: { title: d.title, description: d.description, linkUrl: d.linkUrl, imageKey: d.imageKey ?? null, imageUrl, order: d.order, visible: d.visible, featured: d.featured },
-      });
+    await db.book.create({
+      data: { title: d.title, description: d.description, linkUrl: d.linkUrl, imageKey: d.imageKey ?? null, imageUrl, order: d.order, visible: d.visible, featured: d.featured },
     });
     revalidatePath("/admin/books");
     revalidatePath("/");
@@ -64,12 +61,9 @@ export async function updateBook(id: string, input: z.input<typeof bookSchema>) 
       imageUrl = publicUrlFor(d.imageKey);
     }
 
-    await db.$transaction(async (tx) => {
-      if (d.featured) await tx.book.updateMany({ where: { featured: true, id: { not: id } }, data: { featured: false } });
-      await tx.book.update({
-        where: { id },
-        data: { title: d.title, description: d.description, linkUrl: d.linkUrl, imageKey, imageUrl, order: d.order, visible: d.visible, featured: d.featured },
-      });
+    await db.book.update({
+      where: { id },
+      data: { title: d.title, description: d.description, linkUrl: d.linkUrl, imageKey, imageUrl, order: d.order, visible: d.visible, featured: d.featured },
     });
     revalidatePath("/admin/books");
     revalidatePath("/");

@@ -8,9 +8,11 @@ type Book = {
   imageUrl: string | null;
 };
 
-export function FeaturedBook({ book }: { book: Book }) {
+export function FeaturedBook({ book, reverse = false }: { book: Book; reverse?: boolean }) {
   return (
-    <div className="mx-auto flex max-w-6xl flex-col items-center gap-10 rounded-3xl border border-white/15 bg-white/[0.06] p-6 backdrop-blur-xl sm:p-10 md:flex-row md:items-stretch md:gap-14">
+    <div
+      className={`mx-auto flex max-w-6xl flex-col items-center gap-10 rounded-3xl border border-white/15 bg-white/[0.06] p-6 backdrop-blur-xl sm:p-10 md:items-stretch md:gap-14 ${reverse ? "md:flex-row-reverse" : "md:flex-row"}`}
+    >
       <div className="aspect-square w-48 shrink-0 overflow-hidden rounded-2xl bg-white/5 shadow-[0_30px_80px_-30px_rgb(0_0_0/0.8)] sm:w-56">
         {book.imageUrl ? (
           <img src={book.imageUrl} alt={book.title} className="h-full w-full object-cover" />

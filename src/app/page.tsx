@@ -5,6 +5,7 @@ import { ShardBackground } from "@/components/backgrounds/shard-background";
 import { ProductShowcase } from "@/components/product-showcase";
 import { BookGrid } from "@/components/book-grid";
 import { FeaturedBook } from "@/components/featured-book";
+import { BrandStory } from "@/components/brand-story";
 import { db } from "@/lib/db";
 
 function FacebookIcon({ className }: { className?: string }) {
@@ -75,18 +76,15 @@ export default function LandingPage() {
           <h1 className="mt-5 whitespace-nowrap text-[clamp(2.25rem,8vw,5.5rem)] font-bold uppercase leading-none tracking-tight">
             Nội Tại Ẩn
           </h1>
-          <p className="mt-7 max-w-xl text-balance text-white/75">
-            Nơi khơi dậy sức mạnh tiềm ẩn bên trong và chia sẻ những bài học về tư duy, kỷ luật, phát
-            triển bản thân, giúp ta vượt qua giới hạn, làm chủ chính mình và không ngừng hoàn thiện mỗi
-            ngày. Bởi sức mạnh lớn nhất không nằm ở những gì người khác nhìn thấy, mà nằm ở nội lực bên
-            trong cần được thức tỉnh khi gặp nghịch cảnh.
-          </p>
           <Link href="/dashboard" className="btn btn-primary mt-8">
             Hành trình 180 ngày <ArrowUpRight className="size-4" aria-hidden />
           </Link>
           <p className="mt-6 text-xs tracking-wide text-white/50">180 ngày · 3 kênh theo dõi · Miễn phí dùng thử</p>
         </div>
       </section>
+
+      {/* ===== Câu chuyện thương hiệu — trình bày kiểu cuộn Apple ===== */}
+      <BrandStory />
 
       {/* ===== Mạng xã hội — 3 ô, thay cho lưới 4 ô "tour" trong mẫu ===== */}
       <section className="relative px-4 py-16 sm:px-6 sm:py-24 lg:px-10">
@@ -162,15 +160,19 @@ export default function LandingPage() {
 }
 
 async function FeaturedBookSection() {
-  const book = await db.book.findFirst({
+  const books = await db.book.findMany({
     where: { visible: true, featured: true },
     orderBy: [{ order: "asc" }, { createdAt: "asc" }],
-    select: { title: true, description: true, linkUrl: true, imageUrl: true },
+    select: { id: true, title: true, description: true, linkUrl: true, imageUrl: true },
   });
-  if (!book) return null;
+  if (books.length === 0) return null;
   return (
     <section className="relative px-4 py-16 sm:px-6 sm:py-20 lg:px-10">
-      <FeaturedBook book={book} />
+      <div className="mx-auto flex max-w-6xl flex-col gap-10">
+        {books.map((book, i) => (
+          <FeaturedBook key={book.id} book={book} reverse={i % 2 === 1} />
+        ))}
+      </div>
     </section>
   );
 }
