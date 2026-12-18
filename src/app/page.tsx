@@ -83,9 +83,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ===== Câu chuyện thương hiệu — trình bày kiểu cuộn Apple ===== */}
-      <BrandStory />
-
       {/* ===== Mạng xã hội — 3 ô, thay cho lưới 4 ô "tour" trong mẫu ===== */}
       <section className="relative px-4 py-16 sm:px-6 sm:py-24 lg:px-10">
         <div className="mx-auto max-w-6xl">
@@ -155,6 +152,9 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* ===== Câu chuyện thương hiệu — trình bày kiểu cuộn Apple ===== */}
+      <BrandStory />
     </div>
   );
 }
