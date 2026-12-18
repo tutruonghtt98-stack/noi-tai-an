@@ -20,6 +20,7 @@ export function Composer({
   defaultCategory = "OTHER",
   onPosted,
   compact,
+  allowImage = true,
 }: {
   groupId?: string;
   challengeId?: string;
@@ -28,6 +29,7 @@ export function Composer({
   defaultCategory?: Cat;
   onPosted?: () => void;
   compact?: boolean;
+  allowImage?: boolean;
 }) {
   const { t } = useI18n();
   const toast = useToast();
@@ -128,11 +130,15 @@ export function Composer({
           </div>
         )}
         <div className="ml-auto flex items-center gap-2">
-          <input ref={fileRef} type="file" accept="image/*" className="sr-only" id={`file-${groupId ?? challengeId ?? "feed"}`} onChange={(e) => pick(e.target.files?.[0])} />
-          <label htmlFor={`file-${groupId ?? challengeId ?? "feed"}`} className={cn("icon-btn cursor-pointer", (busy || preview) && "pointer-events-none opacity-50")} title={t.community.addPhoto}>
-            <ImagePlus className="size-5" aria-hidden />
-            <span className="sr-only">{t.community.addPhoto}</span>
-          </label>
+          {allowImage && (
+            <>
+              <input ref={fileRef} type="file" accept="image/*" className="sr-only" id={`file-${groupId ?? challengeId ?? "feed"}`} onChange={(e) => pick(e.target.files?.[0])} />
+              <label htmlFor={`file-${groupId ?? challengeId ?? "feed"}`} className={cn("icon-btn cursor-pointer", (busy || preview) && "pointer-events-none opacity-50")} title={t.community.addPhoto}>
+                <ImagePlus className="size-5" aria-hidden />
+                <span className="sr-only">{t.community.addPhoto}</span>
+              </label>
+            </>
+          )}
           <button className="btn btn-primary" disabled={pending || !!busy || !text.trim()}>
             {t.community.post}
           </button>

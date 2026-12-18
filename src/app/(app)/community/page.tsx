@@ -36,7 +36,7 @@ export default async function CommunityFeed({ searchParams }: { searchParams: Pr
   return (
     <div className="grid grid-cols-1 gap-[var(--gap)] lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="grid min-w-0 grid-cols-1 content-start gap-[var(--gap)]">
-        {user && <Composer />}
+        {user && <Composer allowImage={false} />}
         {user && (
           <nav className="segmented w-fit" aria-label={t.follow.feedFollowing}>
             <Link href={qs({ cat: category })} aria-current={!following ? "page" : undefined}>
