@@ -39,7 +39,7 @@ export default async function AdminBooks() {
           <tbody>
             {books.map((b) => (
               <tr key={b.id} className="border-b border-line last:border-0">
-                <td className="py-3 pr-4">
+                <td className="max-w-[260px] py-3 pr-4">
                   <div className="flex items-center gap-3">
                     {b.imageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -48,15 +48,15 @@ export default async function AdminBooks() {
                       <span className="h-14 w-10 shrink-0 rounded-md bg-surface-2" />
                     )}
                     <div className="min-w-0">
-                      <p className="flex items-center gap-1.5 truncate font-medium">
-                        {b.title}
-                        {b.featured && <span className="badge bg-ochre-soft text-ochre-ink">Tiêu biểu</span>}
+                      <p className="flex items-center gap-1.5 truncate font-medium" title={b.title}>
+                        <span className="truncate">{b.title}</span>
+                        {b.featured && <span className="badge shrink-0 bg-ochre-soft text-ochre-ink">Tiêu biểu</span>}
                       </p>
                       {b.description && <p className="line-clamp-1 text-xs text-muted">{b.description}</p>}
                     </div>
                   </div>
                 </td>
-                <td className="max-w-[240px] truncate py-3 pr-4 text-muted">{b.linkUrl}</td>
+                <td className="max-w-[160px] truncate py-3 pr-4 text-muted">{b.linkUrl}</td>
                 <td className="tabular py-3 pr-4 text-right">{b.order}</td>
                 <td className="py-3 pr-4 text-right">
                   <span className={b.visible ? "badge bg-jade-soft text-jade-ink" : "badge"}>{b.visible ? "Đang hiện" : "Đã ẩn"}</span>
