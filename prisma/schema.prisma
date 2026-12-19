@@ -548,8 +548,21 @@ model Book {
   featured    Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  clicks      BookClick[]
 
   @@index([visible, order])
+}
+
+// Đếm lượt bấm vào liên kết sách, gộp theo ngày (UTC) — cho biểu đồ click/ngày ở /admin/books.
+model BookClick {
+  id     String   @id @default(cuid())
+  bookId String
+  day    DateTime
+  count  Int      @default(0)
+  book   Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@unique([bookId, day])
+  @@index([bookId, day])
 }
 
 model Order {

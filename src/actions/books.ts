@@ -81,3 +81,43 @@ export async function deleteBook(id: string) {
     revalidatePath("/");
   });
 }
+
+/** Ghi nhận một lượt bấm vào liên kết sách — công khai, không cần đăng nhập, gộp theo ngày (UTC). */
+export async function recordBookClick(bookId: string) {
+  return run(async () => {
+    const id = z.string().min(1).max(60).parse(bookId);
+    const exists = await db.book.findUnique({ where: { id }, select: { id: true } });
+    if (!exists) return;
+    const day = new Date();
+    day.setUTCHours(0, 0, 0, 0);
+    await db.bookClick.upsert({
+      where: { bookId_day: { bookId: id, day } },
+      create: { bookId: id, day, count: 1 },
+      update: { count: { increment: 1 } },
+    });
+  });
+}
+
+/** Lượt click 30 ngày gần nhất của một cuốn sách — cho biểu đồ trong trang quản trị. */
+export async function getBookClickStats(bookId: string) {
+  return run(async () => {
+    await requireAdmin();
+    const since = new Date();
+    since.setUTCHours(0, 0, 0, 0);
+    since.setUTCDate(since.getUTCDate() - 29);
+    const rows = await db.bookClick.findMany({
+      where: { bookId, day: { gte: since } },
+      orderBy: { day: "asc" },
+      select: { day: true, count: true },
+    });
+    const byDay = new Map(rows.map((r) => [r.day.toISOString().slice(0, 10), r.count]));
+    const days = Array.from({ length: 30 }, (_, i) => {
+      const d = new Date(since);
+      d.setUTCDate(since.getUTCDate() + i);
+      const key = d.toISOString().slice(0, 10);
+      return { date: key, count: byDay.get(key) ?? 0 };
+    });
+    const total = await db.bookClick.aggregate({ where: { bookId }, _sum: { count: true } });
+    return { days, total: total._sum.count ?? 0 };
+  });
+}

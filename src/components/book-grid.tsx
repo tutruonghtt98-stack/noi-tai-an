@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useState } from "react";
 import { ArrowUpRight, BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
+import { recordBookClick } from "@/actions/books";
 
 type Book = {
   id: string;
@@ -27,6 +28,7 @@ export function BookGrid({ books }: { books: Book[] }) {
             href={b.linkUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => void recordBookClick(b.id)}
             className="group flex flex-col overflow-hidden rounded-2xl border border-white/15 bg-white/[0.07] text-left backdrop-blur-xl transition-colors hover:border-white/30 hover:bg-white/[0.12]"
           >
             <div className="aspect-square w-full overflow-hidden bg-white/5">

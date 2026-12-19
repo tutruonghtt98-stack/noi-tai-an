@@ -1,7 +1,10 @@
+"use client";
 /* eslint-disable @next/next/no-img-element */
 import { ArrowUpRight, BookOpen } from "lucide-react";
+import { recordBookClick } from "@/actions/books";
 
 type Book = {
+  id: string;
   title: string;
   description: string | null;
   linkUrl: string;
@@ -30,6 +33,7 @@ export function FeaturedBook({ book, reverse = false }: { book: Book; reverse?: 
           href={book.linkUrl}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => void recordBookClick(book.id)}
           className="btn btn-primary mt-7"
         >
           Mua ngay <ArrowUpRight className="size-4" aria-hidden />

@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { BookFormButton } from "./book-form";
 import { DeleteBookButton } from "./delete-button";
+import { BookClickStatsButton } from "./click-stats";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -62,6 +63,7 @@ export default async function AdminBooks() {
                 </td>
                 <td className="py-3 text-right">
                   <div className="flex justify-end gap-2">
+                    <BookClickStatsButton id={b.id} title={b.title} />
                     <BookFormButton book={b} />
                     <DeleteBookButton id={b.id} title={b.title} />
                   </div>
