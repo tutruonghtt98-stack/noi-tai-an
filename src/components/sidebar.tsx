@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode } from "react";
-import { ChevronsLeft, ChevronsRight, Sparkles, Settings, LifeBuoy, LogIn } from "lucide-react";
+import { ChevronsLeft, ChevronsRight, Settings, LifeBuoy, LogIn } from "lucide-react";
 import { Effects } from "@animate-ui/react/primitives/effects/effect";
 import { cn } from "@/lib/cn";
 import { useI18n } from "@/lib/i18n/client";
@@ -118,14 +118,6 @@ export function Sidebar({
               <Link href="/settings" aria-current={isActive(path, "/settings") ? "page" : undefined}>
                 <Settings aria-hidden />
                 <span>{t.nav.settings}</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton asChild tooltip={t.common.upgrade} className="text-accent-ink">
-              <Link href="/billing">
-                <Sparkles aria-hidden />
-                <span>{t.common.upgrade}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
