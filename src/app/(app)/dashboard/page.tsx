@@ -29,8 +29,6 @@ import { JourneyOffer } from "@/components/journey-offer";
 import { getJourneyDashboard } from "@/lib/journey-queries";
 import { isCardReviewer } from "@/lib/work-permissions";
 import { OverdueTop3List } from "./overdue-top3-list";
-import { effectivePlan } from "@/lib/plan";
-import { TrialBanner } from "@/components/trial-banner";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -128,9 +126,6 @@ export default async function DashboardPage() {
     .sort(([a], [b]) => (a < b ? -1 : 1))
     .slice(-14)
     .map(([, v]) => v ?? 0);
-  const isFree = effectivePlan(user) === "FREE";
-  const trialDaysLeft = isFree && user.trialEndsAt ? Math.ceil((user.trialEndsAt.getTime() - Date.now()) / 86_400_000) : 0;
-
   return (
     <div className="grid grid-cols-1 gap-[var(--gap)] md:grid-cols-2 xl:grid-cols-12">
       <JourneyOffer pendingOffer={user.journeyOfferStatus === "PENDING"} />
@@ -147,7 +142,6 @@ export default async function DashboardPage() {
           <Link href="/journey" className="btn btn-primary">Tiếp tục hôm nay <ArrowUpRight className="size-4" aria-hidden /></Link>
         </section>
       )}
-      {isFree && <TrialBanner daysLeft={trialDaysLeft} />}
       <StaggerReveal slide={{ direction: "up", offset: 16 }} holdDelay={60}>
       <div className="flex flex-wrap items-end justify-between gap-4 xl:col-span-12">
         <div>

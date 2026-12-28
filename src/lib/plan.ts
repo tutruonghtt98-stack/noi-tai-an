@@ -13,23 +13,14 @@ export function effectivePlan(user: Pick<User, "plan" | "planExpiresAt">): Plan 
   return user.plan;
 }
 
-export function limitsFor(user: Pick<User, "plan" | "planExpiresAt">) {
-  return PLAN_LIMITS[effectivePlan(user)];
+/** Paywall đã tắt: mọi tài khoản đều dùng giới hạn của gói PRO, miễn phí. */
+export function limitsFor(_user: Pick<User, "plan" | "planExpiresAt">) {
+  return PLAN_LIMITS.PRO;
 }
 
-/**
- * Từ ngày ra mắt gói trả phí bắt buộc (dùng thử 7 ngày rồi phải mua Pro), app
- * không còn gói Free vĩnh viễn. Tài khoản tạo TRƯỚC mốc này được giữ nguyên
- * quyền truy cập như cũ (không bị khoá hồi tố) — chỉ tài khoản mới từ đây trở
- * đi mới áp dụng dùng thử 7 ngày + bắt buộc thanh toán sau đó.
- */
-export const PAYWALL_LAUNCH_AT = new Date("2026-11-27T00:00:00Z");
-
-/** Còn quyền dùng đầy đủ app: tài khoản cũ (trước paywall), đang dùng thử, hoặc đã mua Pro còn hạn. */
-export function hasActiveAccess(user: Pick<User, "plan" | "planExpiresAt" | "trialEndsAt" | "createdAt">): boolean {
-  if (user.createdAt < PAYWALL_LAUNCH_AT) return true;
-  if (user.trialEndsAt && user.trialEndsAt.getTime() > Date.now()) return true;
-  return effectivePlan(user) !== "FREE";
+/** Paywall đã tắt: mọi tài khoản đều có quyền dùng đầy đủ app, miễn phí. */
+export function hasActiveAccess(_user: Pick<User, "plan" | "planExpiresAt" | "trialEndsAt" | "createdAt">): boolean {
+  return true;
 }
 
 export class PlanLimitError extends Error {
