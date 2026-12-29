@@ -97,7 +97,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <nav className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-sm text-white/70" aria-label="Legal">
             {(
               [
-                ["/pricing", t.legal.pricing],
                 ["/terms", t.legal.terms],
                 ["/privacy", t.legal.privacy],
                 ["/refund", t.legal.refund],

@@ -14,8 +14,7 @@ export default function TermsPage() {
       <section>
         <h2>1. Dịch vụ</h2>
         <p>
-          {business.brand} là ứng dụng web giúp người dùng quản lý mục tiêu, theo dõi thói quen, lập kế hoạch hằng ngày, ghi nhật ký suy ngẫm và tham gia cộng đồng kỷ luật. Dịch vụ có gói miễn phí (Free) và các gói trả phí (Pro, Team) với tính năng mở rộng như mô tả tại{" "}
-          <Link href="/pricing">Bảng giá</Link>.
+          {business.brand} là ứng dụng web giúp người dùng quản lý mục tiêu, theo dõi thói quen, lập kế hoạch hằng ngày, ghi nhật ký suy ngẫm và tham gia cộng đồng kỷ luật. Dịch vụ hiện miễn phí cho mọi tài khoản.
         </p>
       </section>
       <section>

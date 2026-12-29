@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { LogOut, Settings, Sun, Moon, CreditCard, ShieldCheck } from "lucide-react";
+import { LogOut, Settings, Sun, Moon, ShieldCheck } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { signOutAction } from "@/actions/auth";
 import { setTheme } from "@/actions/settings";
@@ -71,14 +71,6 @@ export function UserMenu({
             className="flex min-h-11 items-center gap-3 rounded-2xl px-3 text-ink-2 hover:bg-surface-2 hover:text-ink"
           >
             <Settings className="size-5" aria-hidden /> {t.nav.settings}
-          </Link>
-          <Link
-            role="menuitem"
-            href="/billing"
-            onClick={() => setOpen(false)}
-            className="flex min-h-11 items-center gap-3 rounded-2xl px-3 text-ink-2 hover:bg-surface-2 hover:text-ink"
-          >
-            <CreditCard className="size-5" aria-hidden /> {t.billing.manage}
           </Link>
           {isAdmin && (
             <Link

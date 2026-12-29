@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { requireUser } from "@/lib/session";
 import { getI18n } from "@/lib/i18n";
-import { effectivePlan } from "@/lib/plan";
 import { PageHeader } from "@/components/page-header";
 import { AppearanceForm, ProfileForm } from "./forms";
 import { PrivacyForm } from "./privacy-form";
@@ -19,7 +17,6 @@ export const metadata: Metadata = { title: "Cài đặt" };
 export default async function SettingsPage() {
   const user = await requireUser();
   const { t, locale } = await getI18n();
-  const plan = effectivePlan(user);
 
   return (
     <>
@@ -40,28 +37,7 @@ export default async function SettingsPage() {
           />
         </section>
 
-        <section className="card" aria-labelledby="plan">
-            <h2 id="plan" className="card-title">
-              {t.settings.plan}
-            </h2>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-accent-soft p-4">
-              <div>
-                <p className="text-2xl font-semibold">
-                  {plan === "FREE" ? t.settings.planFree : plan === "PRO" ? t.settings.planPro : t.settings.planTeam}
-                </p>
-                {user.planExpiresAt && plan !== "FREE" && (
-                  <p className="text-sm text-accent-ink">
-                    {t.settings.expires.replace("{d}", user.planExpiresAt.toISOString().slice(0, 10))}
-                  </p>
-                )}
-              </div>
-              <Link href={plan === "FREE" ? "/pricing" : "/billing"} className="btn btn-primary btn-sm">
-                {plan === "FREE" ? t.common.upgrade : t.billing.manage}
-              </Link>
-            </div>
-          </section>
-
-          <section className="card" aria-labelledby="profile">
+        <section className="card" aria-labelledby="profile">
             <h2 id="profile" className="card-title">
               {t.settings.profile} · {t.settings.work}
             </h2>

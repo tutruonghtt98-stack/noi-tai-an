@@ -28,9 +28,6 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
 function AuthNavFallback() {
   return (
     <nav className="flex items-center gap-1.5 text-sm">
-      <Link href="/pricing" className="btn btn-ghost btn-sm">
-        Bảng giá
-      </Link>
       <Link href="/login" className="btn btn-primary btn-sm">
         Đăng nhập
       </Link>
@@ -42,9 +39,6 @@ async function AuthNav() {
   const [user, { t }] = await Promise.all([getOptionalUser(), getI18n()]);
   return (
     <nav className="flex items-center gap-1.5 text-sm">
-      <Link href="/pricing" className="btn btn-ghost btn-sm">
-        {t.legal.pricing}
-      </Link>
       <Link href={user ? "/dashboard" : "/login"} className="btn btn-primary btn-sm">
         {user ? t.nav.dashboard : t.auth.signIn}
       </Link>

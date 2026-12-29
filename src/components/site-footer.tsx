@@ -23,7 +23,6 @@ export async function SiteFooter() {
   const [year, supportUrl] = await Promise.all([currentYear(), getSupportUrl()]);
   const t = dictionaries.vi.legal;
   const links = [
-    ["/pricing", t.pricing],
     ["/terms", t.terms],
     ["/privacy", t.privacy],
     ["/refund", t.refund],
